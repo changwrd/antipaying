@@ -1,0 +1,9 @@
+{
+	"name": "@antipaying/db",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"drizzle-orm": "0.45.4",
+		"pg": "8.23.1"
+	}
+}

@@ -1,0 +1,797 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Antipaying — Every payout accounted for</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:90%;max-width:1240px;color:#181a20;font:16px/1.5 Arial,sans-serif}header,nav,.bar,footer,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:22px}header,footer{padding:22px 0;border-bottom:1px solid #cbd0d6}.brand{gap:10px;font-size:26px;font-weight:750;letter-spacing:-1px;text-decoration:none}a,button{color:inherit;cursor:pointer;font:inherit}button{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:5px}nav a{text-decoration:none}button:hover,a:hover{color:#705000}.primary{padding:15px 24px;background:#fcd535;color:#181a20;font-weight:bold;text-decoration:none;border-radius:3px}.primary:hover{background:#f0b90b;color:black}.hero{text-align:center;padding:clamp(50px,6vw,92px) 0}.actions{justify-content:center;gap:32px}h1{font:normal clamp(40px,6.4vw,95px)/1.06 Georgia,serif;letter-spacing:-.055em;margin:0}h1 i{font-weight:normal}.hero p{margin:22px auto 32px;font-size:clamp(17px,1.6vw,23px);color:#474d57}.tag{font:12px monospace;letter-spacing:1.5px;text-transform:uppercase}h2{font-size:clamp(25px,3vw,40px);letter-spacing:-.045em;margin:5px 0 14px}.metrics,.steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid #fcd535;padding:28px 0}.metrics div,.steps article{padding:0 3vw;border-left:1px solid #ccd0d6}.metrics div:first-child,.steps article:first-child{padding-left:0;border:0}.metrics strong{display:block;font:normal clamp(30px,4.6vw,68px) Georgia;letter-spacing:-.04em}.metrics small{font:16px Arial;letter-spacing:0}.metrics span,p,th,footer{color:#474d57}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:13px 8px;border-bottom:1px solid #eaecef;text-align:right}th{font-size:14px}td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}td:last-child,th:last-child{padding-left:7%;width:26%}td button{text-decoration:none}td button:hover{text-decoration:underline}b.icon{display:inline-block;width:23px}.warn{color:#966600}.bad{color:#b02e29}select{font:inherit;padding:8px;border:1px solid #ccd0d6;background:white;color:inherit}#note{font-size:14px}.detail td{background:#f7f8fa;padding:17px;font-size:15px}#how{margin:80px 0 45px}h3{letter-spacing:-.03em;font-size:22px;margin:12px 0}footer{border-top:1px solid #ccd0d6;border-bottom:none;font-size:14px}dialog{width:min(92%,490px);border:0;padding:32px;border-top:5px solid #fcd535}dialog::backdrop{background:#181a2080}input{max-width:100%;margin:15px 0}#report{scroll-margin-top:20px}summary{cursor:pointer}details{border-bottom:1px solid #ddd;padding:18px 0}details:last-of-type{margin-bottom:65px}
+@media(max-width:700px){body{width:92%;font-size:14px}nav{gap:12px;font-size:12px}.brand{font-size:20px;gap:5px}.brand svg{width:32px}header{gap:6px}.hero{padding:54px 0}h1{font-size:11.5vw}h1 i{display:block}.actions{gap:18px;flex-wrap:wrap}.primary{padding:13px 16px}.metrics{padding:20px 0}.metrics div{padding:0 2vw;font-size:12px}.metrics strong{font-size:7vw}.metrics small{display:block;font-size:11px}.bar{gap:6px}.steps{display:block}.steps article{padding:15px 0;border:none}.tag{font-size:10px}td,th{padding:13px 2px;font-size:12px}td:last-child,th:last-child{padding-left:4px;width:29%}b.icon{width:14px}.bar button{font-size:13px}#note{font-size:12px}#how{margin:52px 0 12px}.bar h2{font-size:22px}select{font-size:12px}nav button{display:none}}
+.language{display:flex;align-items:center;border:1px solid #c7cbd1;padding-inline:10px 4px;border-radius:5px;gap:4px}.language select{border:0;padding:9px 4px;font-size:15px}form{text-align:end}#pick{margin-top:20px}.primary{white-space:normal}.brand{direction:ltr}h1{text-wrap:balance}html[lang=ar] h1,html[lang=he] h1{letter-spacing:0;line-height:1.3}html[lang=ar] *{letter-spacing:normal}html[dir=rtl] i{font-style:normal}[dir=rtl] .metrics strong{text-align:right}[dir=rtl] .steps article,[dir=rtl] .metrics div{border-left:0;border-inline-start:1px solid #ccd0d6}[dir=rtl] .steps article:first-child,[dir=rtl] .metrics div:first-child{border:0;padding-right:0}th,td{text-align:end}td:first-child,th:first-child,td:last-child,th:last-child{text-align:start;padding-inline:8px}td button:after{content:" +"}td button[aria-expanded=true]:after{content:" −"}bdi{white-space:nowrap}.metrics div,.steps article{min-width:0;overflow-wrap:anywhere}.bar{flex-wrap:wrap}.bar p{flex:1 1 180px}#note{margin-block:8px}table{margin-top:12px}footer{flex-wrap:wrap}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #966600;outline-offset:3px}
+@media(max-width:760px){nav a{display:none}.language select{font-size:14px;max-width:108px}.language{padding-inline:4px;gap:0}header{gap:3px;flex-wrap:wrap}.metrics span{display:block;min-height:3em}table{table-layout:fixed;overflow-wrap:anywhere}td:first-child,th:first-child,td:last-child,th:last-child{padding-inline:1px}td,th{padding-inline:1px;font-size:clamp(11px,3vw,13px)}.icon{display:block!important}td:last-child,th:last-child{width:27%}.steps article,[dir=rtl] .steps article{border:0}h1{font-size:clamp(31px,9vw,54px)}.bar{margin-bottom:10px}.tag{letter-spacing:.5px}.metrics{gap:2px}.actions{flex-wrap:wrap}dialog{padding:18px}h2{overflow-wrap:anywhere}}
+[hidden]{display:none!important}nav #account{display:block;background:#181a20;color:white;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold}#setup{max-width:550px;margin:6vh auto 10vh;overflow-wrap:anywhere}#setup h2{font:normal clamp(35px,5vw,58px)/1.13 Georgia,serif;margin:24px 0;letter-spacing:-.035em}#setup label{display:block;font-weight:600;margin:18px 0 6px}#setup input,#setup select{display:block;width:100%;max-width:100%;padding:14px;margin:6px 0 14px;font:normal 16px Arial;border:1px solid #90969d;border-radius:4px}#setup :focus-visible{outline:3px solid #946f00;outline-offset:3px}#setup .primary{width:100%;margin:16px 0}#setup .tag{letter-spacing:normal}#setup .bar{margin:14px 0}#setup progress{width:100%;height:7px;accent-color:#f0b90b}#setup aside{font-size:14px;padding:14px 18px;background:#fffae6;border-inline-start:3px solid #fcd535;margin-top:22px}#setup dd{font-weight:600;margin:0}#setup dt{color:#555}#setup dl div{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid #ddd}#setup #pin{letter-spacing:.3em;font-size:23px}#setup [role=alert]{color:#9d2816}#setup header{padding:10px 0}#setup code{font-size:22px}html[dir=rtl] #setup h2{letter-spacing:normal}@media(max-width:700px){header nav{gap:6px}nav #account{padding:9px;font-size:13px}header{gap:10px}header nav{margin-inline-start:auto}#setup{margin:28px auto}#setup dl div{flex-wrap:wrap;gap:5px}}#setup.desk{max-width:none;display:grid;grid-template-columns:235px minmax(0,1fr);gap:5vw;margin:36px auto 65px}#setup.desk .rail{border-inline-end:1px solid #ddd;padding-inline-end:22px}.rail h3{margin:0}.links{margin-top:28px;display:grid;gap:4px}.links button{text-align:start;padding:12px 15px;text-decoration:none;border-inline-start:4px solid transparent}.links button:hover{background:#f7f8fa}.links button[aria-current]{font-weight:bold;background:#fff8da;border-color:#fcd535}.links button:last-child{margin-top:24px;color:#882611}#setup.desk .primary{width:auto;margin:14px 0}#setup.desk h2{margin:12px 0 24px}.sheet{min-width:0}.sheet .metrics strong{font:600 clamp(15px,2vw,32px) Arial}.sheet .metrics div{padding-inline:2vw}.sheet .metrics div:first-child{padding-inline-start:0}.track{height:10px;background:#eee}.track div{width:76%;height:100%;background:#fcd535}.ledger{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 0;border-bottom:1px solid #ddd}.ledger div:last-child{text-align:end}.sheet details{margin:0}.sheet summary small{float:inline-end;color:#635400;font-weight:bold}.sheet details[open]{border-inline-start:3px solid #fcd535;padding-inline:15px}.sheet form{margin-top:32px;max-width:490px}#preview{font-size:15px}@media(max-width:880px){#setup.desk{display:block;margin-top:20px}.links{display:flex;overflow:auto;margin:10px 0 25px}.links button{flex:none;padding:9px}.links button:last-child{margin:0}#setup.desk .rail{border:0;padding:0}.sheet .metrics strong{font-size:clamp(11px,3.1vw,18px)}.sheet .metrics span{display:block;min-height:3em}.sheet summary small{display:block;float:none;margin-top:5px}}.flow code,.flow bdi{overflow-wrap:anywhere}.flow summary{font-size:15px}.flow [role=status]{font-weight:bold;color:#704600}.flow button:disabled{opacity:.5}.flow [hidden]{display:none!important}</style>
+<header id=top><a class=brand href=#top><svg width="47" height="32" viewBox="0 0 47 32" aria-hidden="true"><path fill="#181a20" d="M0 29 17 2H23L31 15H23L20 10 8 29Z"/><path fill="#f0b90b" d="M14 19H22L26 25 39 4H47L30 31H23Z"/></svg>Antipaying</a><nav><a href="#how" data-t="3"></a><label class="language"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12H22"/></svg><select id="lang"><option value="en" lang="en" dir="auto">English</option><option value="zh-Hans" lang="zh-Hans" dir="auto">简体中文</option><option value="es" lang="es" dir="auto">Español</option><option value="fr" lang="fr" dir="auto">Français</option><option value="ar" lang="ar" dir="auto">العربية</option><option value="he" lang="he" dir="auto">עברית</option><option value="de" lang="de" dir="auto">Deutsch</option><option value="ko" lang="ko" dir="auto">한국어</option><option value="ja" lang="ja" dir="auto">日本語</option></select></label><button id="account"></button></nav></header>
+<section hidden id="setup"></section><main><section class="hero"><h1><span data-t="5"></span> <i data-t="6"></i></h1><p data-t="7"></p><div class="actions"><button class="primary" id="run" data-t="8"></button><button id="preview"></button><button id="verify" data-t="4"></button></div></section>
+<section id="report"><div class="tag" data-t="9"></div><div class="bar"><h2 data-t="10"></h2><button id="download" data-t="11"></button></div><div class="metrics"><div><span data-t="12"></span><strong dir="ltr"></strong></div><div><span data-t="13"></span><strong dir="ltr"></strong></div><div><span data-t="14"></span><strong dir="ltr"></strong></div></div>
+<div class="bar"><p id="note" role="status"></p><select id="filter"><option data-t="17"></option><option data-t="18"></option><option data-t="19"></option></select></div>
+<table aria-labelledby="note"><thead><tr><th data-t="20"></th><th data-t="12"></th><th data-t="21"></th><th data-t="22"></th></tr></thead><tbody id="rows"></tbody></table><p id="summary"></p><button id="expand"></button></section>
+<section id="how"><div class="tag" data-t="3"></div><h2 data-t="40"></h2><div class="steps"><article><span class="tag">01</span><h3 data-t="41"></h3><p data-t="42"></p></article><article><span class="tag">02</span><h3 data-t="43"></h3><p data-t="44"></p></article><article><span class="tag">03</span><h3 data-t="45"></h3><p data-t="46"></p></article></div></section>
+<details><summary data-t="57"></summary><p data-t="58"></p></details><details><summary data-t="47"></summary><p data-t="48"></p></details></main>
+<footer><span>© Antipaying · <span data-t="56"></span></span><a href="#top" data-t="49"></a></footer>
+<dialog id="check" aria-labelledby="heading"><form method="dialog"><button data-t="50"></button></form><h2 id="heading" data-t="4"></h2><p data-t="51"></p><button id="get" data-t="11"></button><br><button id="pick" class="primary" data-t="52"></button><input type="file" hidden id="file" accept=".csv"><p id="result" role="status"></p></dialog>
+<script>
+'use strict';
+const languages=[
+ [
+  "en",
+  "English",
+  "Language",
+  "How it works",
+  "Verify a report",
+  "Every payout",
+  "accounted for.",
+  "Compare approved payouts with Stellar payments and see who’s still owed.",
+  "Run a sample audit",
+  "Sample report · Simulated data",
+  "Community grants",
+  "Export CSV",
+  "Approved",
+  "Credited",
+  "Outstanding",
+  "Select a recipient for details.",
+  "Filter payments",
+  "All payments",
+  "Exceptions",
+  "Matched",
+  "Recipient",
+  "Received",
+  "Status",
+  "Grant",
+  "Unlisted",
+  "Wrong asset",
+  "Missing",
+  "Partial",
+  "Overpaid",
+  "100 demo tokens received. Only XLM qualifies.",
+  "No payment by the deadline.",
+  "Wallet outside the approved list.",
+  "Two transfers of 100 XLM. Excess of 100 XLM.",
+  "40 XLM still owed.",
+  "Paid in full.",
+  "Show fewer",
+  "View all 11 rows",
+  "Showing 3 of 11 rows. Totals cover the full round.",
+  "885 XLM sent · 100 XLM excess · 25 XLM unlisted",
+  "Audit complete · 5 exceptions",
+  "From approval to evidence",
+  "Approve",
+  "Record the approved payout list’s fingerprint on Stellar so changes can be detected.",
+  "Compare",
+  "Check the sender, recipient, asset and amount. Count each payment only once.",
+  "Review",
+  "An overpayment to one wallet never offsets another wallet’s shortfall.",
+  "What can I verify here?",
+  "This prototype uses simulated payments. Live Stellar checks and signed approvals are not connected.",
+  "Back to top",
+  "Close",
+  "Select an exported sample CSV in any supported language. The check includes row order and formatting. Your file stays on this device.",
+  "Choose CSV file",
+  "Matches the sample report.",
+  "Mismatch. Check the entries and format.",
+  "Unable to read the file.",
+  "Homepage prototype",
+  "Why are only 760 of 885 XLM credited?",
+  "100 XLM was paid in excess and 25 XLM went to an unlisted wallet. Three recipients are still owed 240 XLM."
+ ],
+ [
+  "zh-Hans",
+  "简体中文",
+  "语言",
+  "使用流程",
+  "验证报告",
+  "每笔付款，",
+  "清清楚楚。",
+  "将已批准的付款与 Stellar 上的实际付款进行核对，找出尚未付清的款项。",
+  "运行示例审计",
+  "示例报告 · 模拟数据",
+  "社区资助",
+  "导出 CSV",
+  "已批准",
+  "已计入",
+  "待付",
+  "选择收款方查看详情。",
+  "筛选付款",
+  "所有付款",
+  "异常",
+  "已匹配",
+  "收款方",
+  "实收",
+  "状态",
+  "资助",
+  "名单外",
+  "资产不符",
+  "未收到",
+  "部分支付",
+  "超额支付",
+  "已收到 100 枚演示代币。仅计入 XLM。",
+  "截止时未收到付款。",
+  "该钱包不在批准名单中。",
+  "两笔各 100 XLM，多付 100 XLM。",
+  "尚欠 40 XLM。",
+  "已付清。",
+  "收起",
+  "查看全部 11 行",
+  "显示 11 行中的 3 行。总额涵盖整轮资助。",
+  "已付 885 XLM · 多付 100 XLM · 名单外 25 XLM",
+  "审计完成 · 5 项异常",
+  "从审批到核验",
+  "批准",
+  "将批准清单的数字指纹记录在 Stellar 上，以便识别修改。",
+  "核对",
+  "核查付款方、收款方、资产及金额。每笔付款只计算一次。",
+  "复核",
+  "一个钱包的多付款不能抵消另一个钱包的欠款。",
+  "这里可以验证什么？",
+  "此原型使用模拟付款。尚未接入 Stellar 实时核验和签名审批。",
+  "返回顶部",
+  "关闭",
+  "选择任一支持语言导出的示例 CSV 文件。核验包括行序和格式。文件仅在本设备上处理。",
+  "选择 CSV 文件",
+  "与示例报告一致。",
+  "不一致。请检查数据和格式。",
+  "无法读取文件。",
+  "首页原型",
+  "为什么支付了 885 XLM，却只计入 760 XLM？",
+  "多付了 100 XLM，另有 25 XLM 转给名单外的钱包。仍欠三位收款方共 240 XLM。"
+ ],
+ [
+  "es",
+  "Español",
+  "Idioma",
+  "Cómo funciona",
+  "Verificar informe",
+  "Cada pago,",
+  "bajo control.",
+  "Compara los pagos aprobados con los de Stellar y descubre a quién se le debe dinero.",
+  "Probar la auditoría",
+  "Informe de ejemplo · Datos simulados",
+  "Subvenciones comunitarias",
+  "Exportar CSV",
+  "Aprobado",
+  "Acreditado",
+  "Pendiente",
+  "Elige un destinatario para ver los detalles.",
+  "Filtrar pagos",
+  "Todos los pagos",
+  "Incidencias",
+  "Coincide",
+  "Destinatario",
+  "Recibido",
+  "Estado",
+  "Ayuda",
+  "Fuera de lista",
+  "Activo incorrecto",
+  "Sin pago",
+  "Parcial",
+  "Pago excesivo",
+  "Se recibieron 100 tokens de prueba. Solo cuenta XLM.",
+  "Sin pago al vencer el plazo.",
+  "La cartera no figura en la lista aprobada.",
+  "Dos pagos de 100 XLM. Sobran 100 XLM.",
+  "Faltan 40 XLM.",
+  "Pago completo.",
+  "Ver menos",
+  "Ver las 11 filas",
+  "Se muestran 3 de 11 filas. Los totales incluyen toda la ronda.",
+  "885 XLM enviados · 100 XLM de más · 25 XLM fuera de lista",
+  "Auditoría finalizada · 5 incidencias",
+  "De la aprobación a la evidencia",
+  "Aprobar",
+  "Registra la huella digital de la lista aprobada en Stellar para detectar cambios.",
+  "Comparar",
+  "Comprueba remitente, destinatario, activo e importe. Cuenta cada pago una sola vez.",
+  "Revisar",
+  "Un pago excesivo a una cartera no cubre lo que se debe a otra.",
+  "¿Qué puedo verificar aquí?",
+  "Este prototipo simula pagos. La verificación en vivo de Stellar y las aprobaciones firmadas aún no están conectadas.",
+  "Volver arriba",
+  "Cerrar",
+  "Selecciona el CSV de ejemplo exportado en cualquier idioma disponible. Se comprueban el orden y el formato. El archivo permanece en tu dispositivo.",
+  "Elegir archivo CSV",
+  "Coincide con el informe de ejemplo.",
+  "No coincide. Revisa los datos y el formato.",
+  "No se pudo leer el archivo.",
+  "Prototipo de inicio",
+  "¿Por qué solo se acreditaron 760 de 885 XLM?",
+  "Se pagaron 100 XLM de más y 25 XLM a una cartera no incluida. Se deben 240 XLM a tres destinatarios."
+ ],
+ [
+  "fr",
+  "Français",
+  "Langue",
+  "Fonctionnement",
+  "Vérifier un rapport",
+  "Chaque paiement",
+  "à la loupe.",
+  "Comparez les paiements approuvés aux versements sur Stellar pour identifier les soldes dus.",
+  "Tester un audit",
+  "Rapport type · Données simulées",
+  "Subventions communautaires",
+  "Exporter le CSV",
+  "Approuvé",
+  "Crédité",
+  "Reste dû",
+  "Sélectionnez un bénéficiaire pour voir le détail.",
+  "Filtrer les paiements",
+  "Tous les paiements",
+  "Anomalies",
+  "Conforme",
+  "Bénéficiaire",
+  "Reçu",
+  "Statut",
+  "Aide",
+  "Hors liste",
+  "Actif incorrect",
+  "Absent",
+  "Partiel",
+  "Trop-perçu",
+  "100 jetons de test reçus. Seuls les XLM comptent.",
+  "Aucun paiement à la date limite.",
+  "Portefeuille absent de la liste approuvée.",
+  "Deux versements de 100 XLM. Excédent de 100 XLM.",
+  "Il reste 40 XLM à verser.",
+  "Paiement intégral.",
+  "Réduire",
+  "Voir les 11 lignes",
+  "3 lignes sur 11 affichées. Les totaux couvrent toute la campagne.",
+  "885 XLM versés · 100 XLM en trop · 25 XLM hors liste",
+  "Audit terminé · 5 anomalies",
+  "De l’approbation à la preuve",
+  "Approuver",
+  "Enregistrez l’empreinte de la liste approuvée sur Stellar pour détecter toute modification.",
+  "Comparer",
+  "Vérifiez l’expéditeur, le bénéficiaire, l’actif et le montant. Comptez chaque paiement une seule fois.",
+  "Examiner",
+  "Un trop-perçu sur un portefeuille ne compense pas un manque sur un autre.",
+  "Que puis-je vérifier ici ?",
+  "Ce prototype simule les paiements. Les contrôles en direct sur Stellar et les validations signées restent à intégrer.",
+  "Haut de page",
+  "Fermer",
+  "Choisissez un CSV de démonstration exporté dans une langue proposée. L’ordre et le format sont vérifiés. Le fichier reste sur votre appareil.",
+  "Choisir un fichier CSV",
+  "Conforme au rapport type.",
+  "Écart détecté. Vérifiez les données et le format.",
+  "Lecture du fichier impossible.",
+  "Prototype de la page d’accueil",
+  "Pourquoi seulement 760 XLM crédités sur 885 ?",
+  "100 XLM ont été versés en trop et 25 XLM hors liste. Trois bénéficiaires attendent encore 240 XLM au total."
+ ],
+ [
+  "ar",
+  "العربية",
+  "اللغة",
+  "كيف يعمل؟",
+  "التحقق من تقرير",
+  "كل دفعة",
+  "تحت المراجعة",
+  "قارن الدفعات المعتمدة بما دُفع عبر Stellar واعرف من لا يزال له رصيد مستحق.",
+  "جرّب التدقيق",
+  "تقرير تجريبي · بيانات محاكاة",
+  "منح المجتمع",
+  "تصدير CSV",
+  "المعتمد",
+  "المحتسب",
+  "المتبقي",
+  "اختر مستفيدًا لعرض التفاصيل.",
+  "تصفية الدفعات",
+  "كل الدفعات",
+  "الاستثناءات",
+  "مطابق",
+  "المستفيد",
+  "المستلم",
+  "الحالة",
+  "منحة",
+  "خارج القائمة",
+  "أصل مختلف",
+  "غير مدفوع",
+  "جزئي",
+  "دفع زائد",
+  "تم استلام 100 رمز تجريبي. تُحتسب عملة XLM فقط.",
+  "لم تصل دفعة بحلول الموعد المحدد.",
+  "المحفظة خارج القائمة المعتمدة.",
+  "دفعتان بقيمة 100 XLM لكل منهما. الزيادة 100 XLM.",
+  "المتبقي 40 XLM.",
+  "دُفع بالكامل.",
+  "عرض أقل",
+  "عرض الصفوف الـ 11",
+  "تظهر 3 صفوف من أصل 11. تشمل الإجماليات الجولة كاملة.",
+  "أُرسل 885 XLM · زيادة 100 XLM · خارج القائمة 25 XLM",
+  "اكتمل التدقيق · 5 استثناءات",
+  "من الاعتماد إلى الإثبات",
+  "الاعتماد",
+  "سجّل البصمة الرقمية للقائمة المعتمدة على Stellar لكشف أي تغيير.",
+  "المقارنة",
+  "تحقق من المرسل والمستفيد والأصل والمبلغ. احتسب كل دفعة مرة واحدة.",
+  "المراجعة",
+  "لا تعوّض الزيادة في محفظة النقص في محفظة أخرى.",
+  "ما الذي يمكنني التحقق منه هنا؟",
+  "يستخدم النموذج دفعات محاكاة. لم يُربط بعد بالتحقق المباشر عبر Stellar أو الموافقات الموقّعة.",
+  "العودة للأعلى",
+  "إغلاق",
+  "اختر ملف CSV التجريبي المُصدّر بأي لغة مدعومة. يشمل الفحص ترتيب الصفوف والتنسيق. يبقى الملف على جهازك.",
+  "اختر ملف CSV",
+  "يطابق التقرير التجريبي.",
+  "غير مطابق. راجع البيانات والتنسيق.",
+  "تعذرت قراءة الملف.",
+  "نموذج الصفحة الرئيسية",
+  "لماذا احتُسب 760 XLM فقط من أصل 885 XLM؟",
+  "دُفع 100 XLM زيادة وذهب 25 XLM إلى محفظة خارج القائمة. ما زال لثلاثة مستفيدين 240 XLM إجمالًا."
+ ],
+ [
+  "he",
+  "עברית",
+  "שפה",
+  "איך זה עובד",
+  "אימות דוח",
+  "כל תשלום",
+  "נבדק.",
+  "השוו את התשלומים שאושרו להעברות ב־Stellar וגלו למי עדיין מגיע כסף.",
+  "נסו ביקורת לדוגמה",
+  "דוח לדוגמה · נתונים מדומים",
+  "מענקים לקהילה",
+  "ייצוא CSV",
+  "אושר",
+  "נזקף",
+  "יתרה לתשלום",
+  "בחרו מקבל להצגת פרטים.",
+  "סינון תשלומים",
+  "כל התשלומים",
+  "חריגות",
+  "תואם",
+  "מקבל",
+  "התקבל",
+  "מצב",
+  "מענק",
+  "מחוץ לרשימה",
+  "נכס שגוי",
+  "חסר",
+  "חלקי",
+  "תשלום יתר",
+  "התקבלו 100 אסימוני הדגמה. רק XLM נכלל בחישוב.",
+  "לא התקבל תשלום עד המועד האחרון.",
+  "הארנק אינו ברשימה המאושרת.",
+  "שני תשלומים של 100 XLM. עודף של 100 XLM.",
+  "נותרו לתשלום 40 XLM.",
+  "שולם במלואו.",
+  "הצגת פחות",
+  "הצגת כל 11 השורות",
+  "מוצגות 3 מתוך 11 שורות. הסכומים כוללים את כל הסבב.",
+  "נשלחו 885 XLM · עודף של 100 XLM · מחוץ לרשימה 25 XLM",
+  "הביקורת הסתיימה · 5 חריגות",
+  "מאישור ועד הוכחה",
+  "אישור",
+  "שמרו ב־Stellar את טביעת האצבע הדיגיטלית של הרשימה המאושרת כדי לזהות שינויים.",
+  "השוואה",
+  "בדקו את השולח, המקבל, הנכס והסכום. ספרו כל תשלום פעם אחת בלבד.",
+  "בדיקה",
+  "תשלום יתר לארנק אחד אינו מכסה חוסר בארנק אחר.",
+  "מה אפשר לאמת כאן?",
+  "אב הטיפוס מדמה תשלומים. אימות חי מול Stellar ואישורים חתומים עדיין אינם מחוברים.",
+  "חזרה למעלה",
+  "סגירה",
+  "בחרו קובץ CSV לדוגמה שיוצא באחת השפות הנתמכות. הבדיקה כוללת סדר שורות ועיצוב. הקובץ נשאר במכשיר שלכם.",
+  "בחירת קובץ CSV",
+  "הקובץ תואם לדוח לדוגמה.",
+  "אין התאמה. בדקו את הנתונים והעיצוב.",
+  "לא ניתן לקרוא את הקובץ.",
+  "אב טיפוס לדף הבית",
+  "מדוע נזקפו רק 760 XLM מתוך 885 XLM?",
+  "שולמו 100 XLM ביתר ועוד 25 XLM לארנק מחוץ לרשימה. לשלושה מקבלים עדיין מגיעים יחד 240 XLM."
+ ],
+ [
+  "de",
+  "Deutsch",
+  "Sprache",
+  "So funktioniert’s",
+  "Bericht prüfen",
+  "Jede Zahlung",
+  "im Blick.",
+  "Vergleichen Sie bewilligte Beträge mit Stellar-Zahlungen und erkennen Sie offene Forderungen.",
+  "Beispielprüfung starten",
+  "Musterbericht · Simulierte Daten",
+  "Community-Förderung",
+  "CSV exportieren",
+  "Bewilligt",
+  "Angerechnet",
+  "Offen",
+  "Für Details einen Empfänger auswählen.",
+  "Zahlungen filtern",
+  "Alle Zahlungen",
+  "Abweichungen",
+  "Korrekt",
+  "Empfänger",
+  "Erhalten",
+  "Status",
+  "Zuschuss",
+  "Nicht gelistet",
+  "Falscher Token",
+  "Fehlt",
+  "Teilzahlung",
+  "Überzahlung",
+  "100 Testtoken erhalten. Nur XLM werden angerechnet.",
+  "Keine Zahlung bis zum Stichtag.",
+  "Wallet fehlt auf der genehmigten Liste.",
+  "Zwei Zahlungen à 100 XLM. 100 XLM zu viel.",
+  "Noch 40 XLM offen.",
+  "Vollständig bezahlt.",
+  "Weniger anzeigen",
+  "Alle 11 Zeilen anzeigen",
+  "3 von 11 Zeilen sichtbar. Summen gelten für die gesamte Runde.",
+  "885 XLM gesendet · 100 XLM zu viel · 25 XLM nicht gelistet",
+  "Prüfung beendet · 5 Abweichungen",
+  "Von der Freigabe zum Nachweis",
+  "Freigeben",
+  "Speichern Sie den digitalen Fingerabdruck der genehmigten Liste auf Stellar, um Änderungen zu erkennen.",
+  "Abgleichen",
+  "Prüfen Sie Absender, Empfänger, Vermögenswert und Betrag. Zählen Sie jede Zahlung nur einmal.",
+  "Auswerten",
+  "Eine Überzahlung an eine Wallet gleicht keinen Fehlbetrag bei einer anderen aus.",
+  "Was kann ich hier prüfen?",
+  "Dieser Prototyp simuliert Zahlungen. Live-Prüfungen auf Stellar und signierte Freigaben sind noch nicht angebunden.",
+  "Nach oben",
+  "Schließen",
+  "Wählen Sie eine exportierte Muster-CSV in einer unterstützten Sprache. Reihenfolge und Format werden geprüft. Die Datei bleibt auf Ihrem Gerät.",
+  "CSV-Datei wählen",
+  "Der Musterbericht stimmt überein.",
+  "Abweichung. Prüfen Sie Daten und Format.",
+  "Datei nicht lesbar.",
+  "Startseitenprototyp",
+  "Warum wurden nur 760 von 885 XLM angerechnet?",
+  "100 XLM wurden zu viel gezahlt und 25 XLM gingen an eine nicht gelistete Wallet. Für drei Empfänger sind noch 240 XLM offen."
+ ],
+ [
+  "ko",
+  "한국어",
+  "언어",
+  "이용 방법",
+  "보고서 검증",
+  "모든 지급 내역을",
+  "한눈에",
+  "승인된 금액과 Stellar 지급 내역을 비교해 미지급 금액을 확인하세요.",
+  "샘플 감사 실행",
+  "샘플 보고서 · 모의 데이터",
+  "커뮤니티 지원금",
+  "CSV 내보내기",
+  "승인액",
+  "인정액",
+  "미지급액",
+  "수령인을 선택하면 세부 정보가 표시됩니다.",
+  "지급 필터",
+  "전체 지급",
+  "이상 내역",
+  "일치",
+  "수령인",
+  "수령액",
+  "상태",
+  "지원금",
+  "목록 외",
+  "자산 불일치",
+  "미지급",
+  "일부 지급",
+  "초과 지급",
+  "테스트 토큰 100개를 받았습니다. XLM만 인정됩니다.",
+  "기한 내 지급 내역이 없습니다.",
+  "승인 목록에 없는 지갑입니다.",
+  "100 XLM씩 두 번 지급해 100 XLM이 초과됐습니다.",
+  "40 XLM이 남았습니다.",
+  "전액 지급됐습니다.",
+  "접기",
+  "11개 행 모두 보기",
+  "11개 행 중 3개 표시. 합계는 전체 지급분 기준입니다.",
+  "전송 885 XLM · 초과 100 XLM · 목록 외 25 XLM",
+  "감사 완료 · 이상 내역 5건",
+  "승인부터 증빙까지",
+  "승인",
+  "승인 목록의 디지털 지문을 Stellar에 기록해 변경 여부를 확인하세요.",
+  "비교",
+  "송금인, 수령인, 자산과 금액을 확인하고 각 지급은 한 번만 집계하세요.",
+  "검토",
+  "한 지갑에 초과 지급한 금액으로 다른 지갑의 미지급액을 상쇄할 수 없습니다.",
+  "무엇을 검증할 수 있나요?",
+  "이 시제품은 모의 지급 데이터를 사용합니다. Stellar 실시간 검증과 서명 승인은 아직 연결되지 않았습니다.",
+  "맨 위로",
+  "닫기",
+  "지원 언어로 내보낸 샘플 CSV를 선택하세요. 행 순서와 형식도 확인합니다. 파일은 기기에만 보관됩니다.",
+  "CSV 파일 선택",
+  "샘플 보고서와 일치합니다.",
+  "일치하지 않습니다. 내용과 형식을 확인하세요.",
+  "파일을 읽을 수 없습니다.",
+  "홈페이지 시제품",
+  "885 XLM 중 760 XLM만 인정된 이유는 무엇인가요?",
+  "100 XLM은 초과 지급됐고 25 XLM은 목록 외 지갑으로 전송됐습니다. 세 명에게 총 240 XLM을 더 지급해야 합니다."
+ ],
+ [
+  "ja",
+  "日本語",
+  "言語",
+  "仕組み",
+  "レポートを検証",
+  "すべての支払いを",
+  "見える化。",
+  "承認額と Stellar 上の支払いを照合し、未払いの相手と金額を確認できます。",
+  "サンプル監査を実行",
+  "サンプルレポート · 模擬データ",
+  "コミュニティ助成金",
+  "CSV を出力",
+  "承認額",
+  "充当額",
+  "未払額",
+  "受取人を選択すると詳細が表示されます。",
+  "支払いを絞り込む",
+  "すべての支払い",
+  "例外",
+  "一致",
+  "受取人",
+  "受取額",
+  "状態",
+  "助成金",
+  "リスト外",
+  "資産の相違",
+  "未払い",
+  "一部支払い",
+  "過払い",
+  "テスト用トークンを100単位受領。XLM のみが対象です。",
+  "期限内の支払いはありません。",
+  "承認リストにないウォレットです。",
+  "100 XLM を2回送金。100 XLM の過払いです。",
+  "残りは 40 XLM です。",
+  "全額支払い済みです。",
+  "折りたたむ",
+  "全11行を表示",
+  "全11行のうち3行を表示。合計は全件が対象です。",
+  "送金額 885 XLM · 過払い 100 XLM · リスト外 25 XLM",
+  "監査完了 · 例外5件",
+  "承認から証明まで",
+  "承認",
+  "承認済みリストのデジタル指紋を Stellar に記録し、変更を検出します。",
+  "照合",
+  "送金元、受取人、資産、金額を確認し、各支払いを一度だけ集計します。",
+  "確認",
+  "あるウォレットへの過払いで別のウォレットへの未払いは相殺できません。",
+  "ここで検証できる内容は？",
+  "この試作版は模擬データを使用します。Stellar のリアルタイム検証と署名付き承認は未接続です。",
+  "ページ上部へ",
+  "閉じる",
+  "対応言語で出力したサンプル CSV を選択してください。行の順序と書式も確認します。ファイルは端末内で処理されます。",
+  "CSV ファイルを選択",
+  "サンプルレポートと一致しました。",
+  "一致しません。内容と書式をご確認ください。",
+  "ファイルを読み込めません。",
+  "ホームページ試作版",
+  "885 XLM のうち 760 XLM のみが充当された理由は？",
+  "100 XLM は過払いで、25 XLM はリスト外への送金です。3人に合計 240 XLM の未払いがあります。"
+ ]
+];
+const $=id=>document.getElementById(id);
+const data=[[100],[60],[],[100,100],[100],[100],[100],[100],[100],[],[25]].map((ops,i)=>{
+const a=i===10?0:100,r=ops.reduce((x,y)=>x+y,0),s=!a?24:i===9?25:!r?26:r<a?27:r>a?28:19;
+return {i,a,r,s,info:({24:31,25:29,26:30,27:33,28:32,19:34})[s]};
+});
+const csv=t=>[[t[20],t[12]+' XLM',t[21]+' XLM',t[22]],...data.map(d=>[recipient(t,d),d.a,d.r,t[d.s]])].map(row=>row.join(',')).join('\n');
+function recipient(t,d){return d.a?t[23]+' '+String(d.i+1).padStart(2,'0'):t[24]}
+const matches=text=>languages.some(t=>csv(t)===text.trim().replace(/\r\n/g,'\n'));
+const totals=[data.reduce((v,d)=>v+d.a,0),data.reduce((v,d)=>v+Math.min(d.a,d.r),0)];
+totals.push(totals[0]-totals[1]);
+let t,full=false,audited=false,result=0;
+const opened=new Set();
+function render(){
+const f=$('filter').selectedIndex;
+const list=data.filter(d=>!f||((d.s===19)===(f===2)));
+$('rows').innerHTML=list.slice(0,full?11:3).map(d=>{
+const open=opened.has(d.i);
+return '<tr><td><button data-row="'+d.i+'" aria-expanded="'+open+'">'+recipient(t,d)+'</button></td><td><bdi dir="ltr">'+d.a+' XLM</bdi></td><td><bdi dir="ltr">'+d.r+' XLM</bdi></td><td><b aria-hidden="true" class="icon '+(d.s===19?'':d.s===27?'warn':'bad')+'">'+(d.s===19?'✓':d.s===27?'◐':'○')+'</b>'+t[d.s]+'</td></tr><tr class="detail" '+(open?'':'hidden')+'><td colspan="4">'+t[d.info]+'</td></tr>'
+}).join('');
+$('note').textContent=(audited?t[39]+' · ':'')+t[15];
+$('expand').hidden=f!==0;$('expand').textContent=t[full?35:36];
+$('summary').textContent=t[full?38:37];
+}
+function translate(code){
+t=languages.find(x=>x[0]===code)||languages[0];
+const root=document.documentElement;root.lang=t[0];root.dir=['he','ar'].includes(t[0])?'rtl':'ltr';
+$('lang').value=t[0];document.title='Antipaying — '+t[5]+' '+t[6];
+document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+$('lang').setAttribute('aria-label',t[2]);$('filter').setAttribute('aria-label',t[16]);
+document.querySelectorAll('.metrics strong').forEach((el,i)=>el.innerHTML=new Intl.NumberFormat(t[0],{numberingSystem:'latn'}).format(totals[i])+' <small>XLM</small>');
+$('result').textContent=result?t[result]:'';
+render();
+}
+$('lang').onchange=e=>{translate(e.target.value);try{localStorage.setItem('antipaying.locale',t[0])}catch{}};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.row);if(opened.has(i))opened.delete(i);else opened.add(i);b.setAttribute('aria-expanded',opened.has(i));b.closest('tr').nextElementSibling.hidden=!opened.has(i)};
+$('expand').onclick=()=>{full=!full;render()};
+$('filter').onchange=()=>{full=true;render()};
+$('run').onclick=()=>{full=audited=true;$('filter').selectedIndex=1;render();$('report').scrollIntoView()};
+$('verify').onclick=()=>$('check').showModal();
+$('get').onclick=$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv(t)],{type:'text/csv;charset=utf-8'}));a.download='Antipaying-'+t[0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{result=f.size<10000&&matches(await f.text())?53:54}catch{result=55}e.target.value='';$('result').textContent=t[result]};
+let initial;try{initial=localStorage.getItem('antipaying.locale')}catch{}translate(initial);
+const words=[["Sign in","Home","Demo only · Use fictional details. No email is sent. Data clears on reload.","Work email","Continue","Check your email","Demo code","Six-digit code","Verify code","New code","Set up your workspace","Your name","Organization","Organization type","Foundation","Hackathon organizer","Community","Other","Review details","Back","Create workspace","Workspace","Owner","Edit details","Open sample audit","Sign out","Enter a valid email address.","Incorrect code. Try again.","Complete each field.","Sample data","Use example","Your workspace is ready","No live campaigns yet. Explore the sample audit to see how reconciliation works.","Save changes"],["登录","首页","仅供演示 · 请使用虚构信息。不会发送邮件。刷新后数据将清除。","工作邮箱","继续","查看邮箱","演示验证码","六位验证码","验证","更换验证码","设置工作区","姓名","组织名称","组织类型","基金会","黑客松主办方","社区","其他","核对信息","返回","创建工作区","工作区","所有者","编辑信息","打开示例审计","退出登录","请输入有效邮箱。","验证码错误，请重试。","请填写所有字段。","示例数据","使用示例","工作区已就绪","暂无实际项目。打开示例审计了解对账流程。","保存更改"],["Iniciar sesión","Inicio","Solo demostración · Usa datos ficticios. No se envían correos. Los datos se borran al recargar.","Correo de trabajo","Continuar","Revisa tu correo","Código de prueba","Código de seis dígitos","Verificar código","Nuevo código","Configura tu espacio","Tu nombre","Organización","Tipo de organización","Fundación","Organizador de hackatones","Comunidad","Otro","Revisar datos","Volver","Crear espacio","Espacio de trabajo","Propietario","Editar datos","Abrir auditoría de ejemplo","Cerrar sesión","Introduce un correo válido.","Código incorrecto. Inténtalo de nuevo.","Completa todos los campos.","Datos de ejemplo","Usar ejemplo","Tu espacio está listo","Aún no hay campañas reales. Explora el ejemplo para ver cómo funciona la conciliación.","Guardar cambios"],["Se connecter","Accueil","Démonstration · Utilisez des données fictives. Aucun e-mail envoyé. Le rechargement efface les données.","E-mail professionnel","Continuer","Consultez vos e-mails","Code de démonstration","Code à six chiffres","Valider le code","Nouveau code","Configurez votre espace","Votre nom","Organisation","Type d’organisation","Fondation","Organisateur de hackathons","Communauté","Autre","Vérifier les informations","Retour","Créer un espace","Espace de travail","Propriétaire","Modifier","Ouvrir l’audit type","Se déconnecter","Saisissez une adresse valide.","Code incorrect. Réessayez.","Remplissez tous les champs.","Données de démonstration","Utiliser un exemple","Votre espace est prêt","Aucune campagne réelle. Explorez l’exemple pour découvrir le rapprochement.","Enregistrer"],["تسجيل الدخول","الرئيسية","عرض تجريبي · استخدم بيانات وهمية. لن تُرسل رسائل. تُمسح البيانات عند إعادة التحميل.","البريد المهني","متابعة","تحقق من بريدك","الرمز التجريبي","رمز من ستة أرقام","تحقق من الرمز","رمز جديد","إعداد مساحة العمل","اسمك","المؤسسة","نوع المؤسسة","مؤسسة مانحة","منظّم هاكاثون","مجتمع","أخرى","مراجعة البيانات","رجوع","إنشاء مساحة العمل","مساحة العمل","المالك","تعديل البيانات","فتح التدقيق التجريبي","تسجيل الخروج","أدخل بريدًا صحيحًا.","رمز غير صحيح. حاول مجددًا.","أكمل جميع الحقول.","بيانات تجريبية","استخدم المثال","مساحة العمل جاهزة","لا توجد حملات فعلية بعد. استكشف المثال لمعرفة كيفية مطابقة الدفعات.","حفظ التغييرات"],["כניסה","בית","הדגמה בלבד · השתמשו בפרטים בדויים. לא יישלח דוא״ל. הנתונים יימחקו ברענון.","דוא״ל בעבודה","המשך","בדקו את הדוא״ל","קוד לדוגמה","קוד בן שש ספרות","אימות הקוד","קוד חדש","הגדרת סביבת העבודה","שם מלא","ארגון","סוג הארגון","קרן","מארגני האקתון","קהילה","אחר","בדיקת הפרטים","חזרה","יצירת סביבת עבודה","סביבת עבודה","בעלים","עריכת פרטים","פתיחת ביקורת לדוגמה","יציאה","הזינו כתובת תקינה.","קוד שגוי. נסו שוב.","מלאו את כל השדות.","נתוני דוגמה","שימוש בדוגמה","סביבת העבודה מוכנה","אין עדיין קמפיינים פעילים. פתחו את הדוגמה כדי ללמוד על התאמת תשלומים.","שמירת שינויים"],["Anmelden","Startseite","Nur Demo · Fiktive Angaben verwenden. Keine E-Mail wird versendet. Neuladen löscht die Daten.","Geschäftliche E-Mail","Weiter","Posteingang prüfen","Democode","Sechsstelliger Code","Code prüfen","Neuer Code","Arbeitsbereich einrichten","Ihr Name","Organisation","Organisationstyp","Stiftung","Hackathon-Veranstalter","Community","Sonstige","Angaben prüfen","Zurück","Arbeitsbereich erstellen","Arbeitsbereich","Inhaber","Angaben ändern","Beispielprüfung öffnen","Abmelden","Gültige E-Mail eingeben.","Falscher Code. Erneut versuchen.","Alle Felder ausfüllen.","Beispieldaten","Beispiel nutzen","Ihr Arbeitsbereich ist bereit","Noch keine aktiven Kampagnen. Lernen Sie den Abgleich mit der Beispielprüfung kennen.","Änderungen speichern"],["로그인","홈","데모 전용 · 가상 정보를 사용하세요. 메일은 전송되지 않으며 새로고침하면 정보가 삭제됩니다.","업무용 이메일","계속","이메일 확인","데모 코드","6자리 코드","코드 확인","새 코드","작업 공간 설정","이름","조직","조직 유형","재단","해커톤 주최자","커뮤니티","기타","정보 검토","뒤로","작업 공간 만들기","작업 공간","소유자","정보 수정","샘플 감사 열기","로그아웃","올바른 이메일을 입력하세요.","코드가 틀렸습니다. 다시 시도하세요.","모든 항목을 입력하세요.","샘플 데이터","예시 사용","작업 공간이 준비되었습니다","아직 실제 캠페인이 없습니다. 샘플 감사로 대조 과정을 확인하세요.","변경 사항 저장"],["ログイン","ホーム","デモ専用 · 架空の情報を入力してください。メールは送信されません。再読み込みでデータは消えます。","仕事用メール","次へ","メールを確認","デモコード","6桁のコード","コードを確認","新しいコード","ワークスペースの設定","お名前","組織名","組織の種類","財団","ハッカソン主催者","コミュニティ","その他","入力内容の確認","戻る","ワークスペースを作成","ワークスペース","所有者","編集","サンプル監査を開く","ログアウト","有効なメールアドレスを入力してください。","コードが違います。再試行してください。","全項目を入力してください。","サンプルデータ","入力例を使用","ワークスペースの準備ができました","実際のキャンペーンはまだありません。サンプル監査で照合の流れを確認できます。","変更を保存"]];
+const setup=$('setup'),account=$('account'),main=document.querySelector('main');
+let step=0,profile=null,draft={},pin='',warning=0;
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+function fresh(){let old=pin;do{pin=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)}while(old===pin);draft.pin=''}
+function go(n){step=n;warning=0;paint();window.scrollTo(0,0);if(step)$('stage').focus({preventScroll:true})}
+function paint(){
+const w=words[languages.indexOf(t)],home=!step;
+account.textContent=w[home?(profile?21:0):1];setup.hidden=home;main.hidden=!home;document.querySelector('nav a').hidden=!home;
+$('preview').textContent=menu[languages.indexOf(t)][24];setup.classList.toggle('desk',step===5);if(step===5){desk();return}if(home){setup.innerHTML='';return}
+const field=(k,i,attrs='')=>'<label>'+w[i]+'<input id="'+k+'" '+attrs+' value="'+esc(draft[k])+'" maxlength="80" required></label>';
+const btn=(id,i)=>'<button type="button" id="'+id+'">'+w[i]+'</button>';
+let content='',title=[0,0,5,10,18,31][step],action=[0,4,8,18,profile?33:20,24][step];
+if(step===1)content=field('email',3,'type=email dir=ltr placeholder="demo@example.org"')+btn('example',30);
+if(step===2)content='<bdi>'+esc(draft.email)+'</bdi><div class="bar">'+w[6]+' <code dir=ltr>'+pin+'</code>'+btn('renew',9)+'</div>'+field('pin',7,'dir=ltr inputmode=numeric');
+if(step===3)content=field('person',11,'dir=auto')+field('org',12,'dir=auto')+'<label>'+w[13]+'<select id="kind" required><option value="">—</option>'+[14,15,16,17].map(i=>'<option value="'+i+'" '+(draft.kind==i?'selected':'')+'>'+w[i]+'</option>').join('')+'</select></label>'+btn('example',30);
+if(step>=4)content='<dl>'+[[step===5?22:11,draft.person],[3,draft.email],[12,draft.org],[13,w[draft.kind]]].map(([i,v])=>'<div><dt>'+w[i]+'</dt><dd><bdi>'+esc(v)+'</bdi></dd></div>').join('')+'</dl>'+(step===5?'<p>'+w[32]+'</p>':'');
+setup.innerHTML='<div class="bar"><strong>'+w[29]+'</strong><span dir=ltr>'+Math.min(step,4)+' / 4</span></div><progress aria-label="'+w[21]+'" value="'+Math.min(step,4)+'" max="4"></progress><h2 tabindex="-1" id="stage">'+w[title]+'</h2><aside>'+w[2]+'</aside><form id="onboard" autocomplete="off" novalidate>'+content+'<div role="alert">'+(warning?w[warning]:'')+'</div><button class="primary">'+w[action]+(document.documentElement.dir==="rtl"?" ←":" →")+'</button><div class="bar">'+btn('back',step===5?23:19)+(step===5?btn('logout',25):'')+'</div></form>';
+$('onboard').oninput=e=>{draft[e.target.id]=e.target.value;warning=0;setup.querySelector('[role=alert]').textContent=''};
+if($('example'))$('example').onclick=()=>{Object.assign(draft,step===1?{email:'demo@example.org'}:{person:'Alex Kim',org:'Orbit Grants',kind:'14'});paint()};
+if($('renew'))$('renew').onclick=()=>{fresh();go(2);$('pin').focus()};
+$('back').onclick=()=>{if(profile&&step===3)draft={...profile};go(step===5?3:step===3?(profile?5:1):step-1)};
+if($('logout'))$('logout').onclick=()=>{profile=null;draft={};pin='';go(0)};
+$('onboard').onsubmit=e=>{
+e.preventDefault();
+const fail=(i,id)=>{warning=i;setup.querySelector('[role=alert]').textContent=w[i];$(id).focus()};
+if(step===1){draft.email=$('email').value.trim();if(!$('email').validity.valid||!draft.email.includes('.' ,draft.email.indexOf('@')))return fail(26,'email');fresh();go(2)}
+else if(step===2){if($('pin').value.trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)%16))!==pin)return fail(27,'pin');draft.pin='';pin='';go(3)}
+else if(step===3){for(const k of ['person','org','kind']){draft[k]=$(k).value.trim();if(!draft[k])return fail(28,k)}go(4)}
+else if(step===4){profile={...draft};go(5)}
+else{go(0);$('run').click()}
+};
+}
+account.onclick=()=>{draft=profile?{...profile}:{};go(step?0:profile?5:1)};
+document.querySelector('.brand').addEventListener('click',()=>go(0));
+const menu=[["Overview","Campaigns","Reconciliation","Exceptions","Reports","Team","Activity","Settings","New draft","Campaign name","Budget","Draft","Create draft","Reviewed","Mark reviewed","Undo review","Distributor","Reviewer","Add member","Remove","No activity yet","Sample workspace","Review exceptions","Payment coverage","View dashboard","No payments yet","Name already in use","Use a positive amount with up to seven decimal places.","Open","All"],["概览","项目","对账","异常","报告","团队","活动记录","设置","新建草稿","项目名称","预算","草稿","创建草稿","已复核","标记为已复核","撤销复核","发放方","复核人","添加成员","移除","暂无活动","示例工作区","复核异常","付款覆盖率","查看工作区","暂无付款","名称已被使用","请输入最多七位小数的正数。","待处理","全部"],["Resumen","Campañas","Conciliación","Incidencias","Informes","Equipo","Actividad","Ajustes","Nuevo borrador","Nombre de campaña","Presupuesto","Borrador","Crear borrador","Revisado","Marcar revisado","Deshacer revisión","Distribuidor","Revisor","Añadir miembro","Quitar","Sin actividad","Espacio de muestra","Revisar incidencias","Cobertura de pagos","Ver panel","Aún sin pagos","Nombre en uso","Introduce un importe positivo con hasta siete decimales.","Pendientes","Todas"],["Vue d’ensemble","Campagnes","Rapprochement","Anomalies","Rapports","Équipe","Activité","Paramètres","Nouveau brouillon","Nom de campagne","Budget","Brouillon","Créer un brouillon","Examiné","Marquer comme examiné","Annuler l’examen","Distributeur","Examinateur","Ajouter un membre","Retirer","Aucune activité","Espace de démonstration","Examiner les anomalies","Couverture des paiements","Voir le tableau de bord","Aucun paiement","Nom déjà utilisé","Saisissez un montant positif avec sept décimales maximum.","En attente","Toutes"],["نظرة عامة","الحملات","المطابقة","الاستثناءات","التقارير","الفريق","النشاط","الإعدادات","مسودة جديدة","اسم الحملة","الميزانية","مسودة","إنشاء مسودة","تمت المراجعة","تحديد كمُراجع","إلغاء المراجعة","الموزّع","المراجع","إضافة عضو","إزالة","لا يوجد نشاط","مساحة تجريبية","مراجعة الاستثناءات","تغطية الدفعات","عرض لوحة التحكم","لا توجد دفعات","الاسم مستخدم","أدخل مبلغًا موجبًا بسبع منازل عشرية كحد أقصى.","قيد المراجعة","الكل"],["סקירה","קמפיינים","התאמות","חריגות","דוחות","צוות","פעילות","הגדרות","טיוטה חדשה","שם הקמפיין","תקציב","טיוטה","יצירת טיוטה","נבדק","סימון כנבדק","ביטול הסימון","מפיץ","בודק","הוספת חבר","הסרה","אין פעילות","סביבת הדגמה","בדיקת חריגות","כיסוי תשלומים","לוח בקרה","אין תשלומים","השם בשימוש","הזינו סכום חיובי עם עד שבע ספרות אחרי הנקודה.","פתוחות","הכול"],["Übersicht","Kampagnen","Abgleich","Abweichungen","Berichte","Team","Aktivität","Einstellungen","Neuer Entwurf","Kampagnenname","Budget","Entwurf","Entwurf erstellen","Geprüft","Als geprüft markieren","Prüfung zurücknehmen","Verteiler","Prüfer","Mitglied hinzufügen","Entfernen","Keine Aktivitäten","Beispielbereich","Abweichungen prüfen","Zahlungsdeckung","Dashboard öffnen","Noch keine Zahlungen","Name bereits vergeben","Positiven Betrag mit maximal sieben Nachkommastellen eingeben.","Offen","Alle"],["개요","캠페인","대조","이상 내역","보고서","팀","활동","설정","새 초안","캠페인 이름","예산","초안","초안 만들기","검토 완료","검토 완료 표시","검토 취소","지급 담당자","검토자","팀원 추가","삭제","활동 없음","샘플 작업 공간","이상 내역 검토","지급 충족률","대시보드 보기","지급 내역 없음","이미 사용 중인 이름입니다.","소수점 이하 최대 7자리의 양수를 입력하세요.","미검토","전체"],["概要","キャンペーン","照合","例外","レポート","チーム","履歴","設定","新規下書き","キャンペーン名","予算","下書き","下書きを作成","確認済み","確認済みにする","確認を取り消す","配布担当者","確認担当者","メンバー追加","削除","履歴なし","サンプル環境","例外を確認","支払い充当率","ダッシュボードを表示","支払いなし","使用中の名前です","小数点以下7桁以内の正の数を入力してください。","未確認","すべて"]];
+const campaignLabels=[["Open campaign","Sender wallet","Deadline","Load example","Approve locally","Local fingerprint only. No signature or on-chain commitment.","Scan testnet","Sample payments","Export evidence","Compare evidence","Invalid row or duplicate","Budget mismatch","Check wallet and deadline","Incomplete evidence. Check network and history.","Scanning…","Matches this snapshot only","Does not match","Excess","Download template","Testnet","Local approval","Review before approval. Reloading clears this workspace.","Unsupported transfer","Scan cutoff","Private file includes wallets","Review schedule"],["打开项目","付款钱包","截止时间","加载示例","本地批准","仅本地指纹，未签名或上链。","扫描测试网","示例付款","导出凭证","比对凭证","行无效或重复","预算不符","检查钱包和截止时间","凭证不完整，请检查网络和历史记录。","扫描中…","仅与此快照一致","不一致","超额","下载模板","测试网","本地批准","批准前请复核。刷新会清空工作区。","不支持的转账","扫描截止时间","私密文件含钱包地址","复核清单"],["Abrir campaña","Cartera de origen","Fecha límite","Cargar ejemplo","Aprobar localmente","Solo huella local. Sin firma ni registro en cadena.","Analizar red de prueba","Pagos de ejemplo","Exportar pruebas","Comparar pruebas","Fila inválida o duplicada","El presupuesto no coincide","Revisa cartera y fecha","Pruebas incompletas. Revisa red e historial.","Analizando…","Solo coincide con esta captura","No coincide","Exceso","Descargar plantilla","Red de prueba","Aprobación local","Revisa antes de aprobar. Recargar borra el espacio.","Transferencia no admitida","Fin del análisis","El archivo privado incluye carteras","Revisar lista"],["Ouvrir la campagne","Portefeuille émetteur","Échéance","Charger un exemple","Approuver localement","Empreinte locale uniquement. Aucune signature ni inscription sur la chaîne.","Analyser le réseau test","Paiements fictifs","Exporter les preuves","Comparer les preuves","Ligne incorrecte ou doublon","Budget différent","Vérifiez le portefeuille et la date","Preuves incomplètes. Vérifiez le réseau et l’historique.","Analyse…","Correspond à cet instantané uniquement","Différent","Excédent","Télécharger le modèle","Réseau test","Approbation locale","Vérifiez avant validation. Recharger efface cet espace.","Transfert non pris en charge","Fin de l’analyse","Le fichier privé contient les adresses","Vérifier la liste"],["فتح الحملة","محفظة المرسل","الموعد النهائي","تحميل المثال","اعتماد محلي","بصمة محلية فقط دون توقيع أو تسجيل على الشبكة.","فحص شبكة الاختبار","دفعات تجريبية","تصدير الأدلة","مقارنة الأدلة","صف غير صالح أو مكرر","الميزانية غير مطابقة","تحقق من المحفظة والموعد","الأدلة غير مكتملة. تحقق من الشبكة والسجل.","جارٍ الفحص…","يطابق هذه اللقطة فقط","غير مطابق","زيادة","تنزيل القالب","شبكة الاختبار","اعتماد محلي","راجع قبل الاعتماد. إعادة التحميل تمسح مساحة العمل.","تحويل غير مدعوم","نهاية الفحص","الملف الخاص يتضمن المحافظ","مراجعة القائمة"],["פתיחת קמפיין","ארנק שולח","מועד אחרון","טעינת דוגמה","אישור מקומי","טביעה מקומית בלבד ללא חתימה או רישום בשרשרת.","סריקת רשת הבדיקה","תשלומים לדוגמה","ייצוא ראיות","השוואת ראיות","שורה שגויה או כפולה","אי התאמה בתקציב","בדקו ארנק ומועד","ראיות חלקיות. בדקו רשת והיסטוריה.","בסריקה…","מתאים לתמונת המצב הזו בלבד","אין התאמה","עודף","הורדת תבנית","רשת בדיקה","אישור מקומי","בדקו לפני האישור. רענון ימחק את סביבת העבודה.","העברה לא נתמכת","סיום הסריקה","הקובץ הפרטי כולל ארנקים","בדיקת הרשימה"],["Kampagne öffnen","Absender-Wallet","Frist","Beispiel laden","Lokal freigeben","Nur lokaler Fingerabdruck. Keine Signatur oder Blockchain-Verankerung.","Testnetz prüfen","Beispielzahlungen","Nachweise exportieren","Nachweise vergleichen","Ungültige oder doppelte Zeile","Budgetabweichung","Wallet und Frist prüfen","Nachweis unvollständig. Netzwerk und Verlauf prüfen.","Prüfung läuft…","Nur mit diesem Stand identisch","Keine Übereinstimmung","Überschuss","Vorlage laden","Testnetz","Lokale Freigabe","Vor Freigabe prüfen. Neuladen löscht den Arbeitsbereich.","Nicht unterstützte Überweisung","Prüfzeitpunkt","Private Datei enthält Wallets","Liste prüfen"],["캠페인 열기","보낸 지갑","기한","예시 불러오기","로컬 승인","로컬 지문만 생성됩니다. 서명이나 온체인 기록은 없습니다.","테스트넷 조회","샘플 지급","증빙 내보내기","증빙 비교","잘못된 행 또는 중복","예산 불일치","지갑과 기한을 확인하세요","증빙이 불완전합니다. 네트워크와 기록을 확인하세요.","조회 중…","이 스냅샷과만 일치","불일치","초과","양식 다운로드","테스트넷","로컬 승인","승인 전 검토하세요. 새로고침하면 정보가 삭제됩니다.","지원하지 않는 전송","조회 기준 시각","비공개 파일에 지갑 주소 포함","목록 검토"],["キャンペーンを開く","送金元ウォレット","期限","例を読み込む","ローカル承認","ローカル指紋のみ。署名やチェーンへの記録はありません。","テストネット照合","支払い例","証拠を出力","証拠を比較","無効な行または重複","予算不一致","ウォレットと期限を確認してください","証拠が不完全です。接続と履歴を確認してください。","照合中…","このスナップショットのみと一致","不一致","超過","テンプレート取得","テストネット","ローカル承認","承認前に確認してください。再読み込みでデータは消えます。","未対応の送金","照合時点","非公開ファイルにはアドレスが含まれます","一覧を確認"]];
+const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function crc(bytes){let c=0;for(const x of bytes){c^=x<<8;for(let j=0;j<8;j++)c=((c<<1)^((c&32768)?4129:0))&65535}return c}
+function validG(s){if(!/^G[A-Z2-7]{55}$/.test(s))return false;const b=s.split('').map(x=>alpha.indexOf(x).toString(2).padStart(5,'0')).join('').match(/.{8}/g).map(x=>parseInt(x,2));return b[0]===48&&crc(b.slice(0,33))===b[33]+256*b[34]}
+function exampleG(n){const b=[48,...Array(32).fill(n)],c=crc(b);return [...b,c&255,c>>8].map(x=>x.toString(2).padStart(8,'0')).join('').match(/.{5}/g).map(x=>alpha[parseInt(x,2)]).join('')}
+function units(s){if(!/^\d{1,12}(\.\d{1,7})?$/.test(s))throw 10;let [a,b='']=s.split('.'),v=BigInt(a+b.padEnd(7,'0'));if(v<=0n||v>9223372036854775807n)throw 10;return v}
+function fmt(v){return (v/10000000n)+'.'+String(v%10000000n).padStart(7,'0')}
+function amountText(v){return fmt(v).replace(/\.?0+$/,'')}
+function schedule(str,budget,sender){
+const lines=str.trim().split(/\r?\n/);if(lines.shift()!=='obligation_id,destination,amount'||!lines.length||lines.length>500)throw 10;
+const ids=new Set(),wallets=new Set([sender]);let sum=0n;
+const rows=lines.map((line,i)=>{try{let p=line.split(',').map(v=>v.trim().replace(/^"([^"]*)"$/,'$1')), [id,to,a]=p;
+if(p.length!==3||!/^[A-Za-z0-9_-]{1,64}$/.test(id)||!validG(to)||ids.has(id)||wallets.has(to))throw 10;
+ids.add(id);wallets.add(to);sum+=units(a);return {id,to,amount:fmt(units(a))}
+}catch{throw {row:i+2}}});
+if(sum!==units(budget))throw 11;return rows.sort((a,b)=>a.id<b.id?-1:1)}
+async function digest(o){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(o)))),b=>b.toString(16).padStart(2,'0')).join('')}
+function reconcile(plan,ops){
+let received=new Map(),seenIds=new Map(),sent=0n,credited=0n,excess=0n,unlisted=0n,wrong=[],evidence=[];
+for(const op of ops){
+if(!op.transaction_successful||op.from!==plan.sender||Date.parse(op.created_at)<=Date.parse(plan.start)||Date.parse(op.created_at)>Date.parse(plan.end))continue;
+if(!op.id||!Number.isFinite(Date.parse(op.created_at))||op.type!=='payment'||!validG(op.to)||op.to_muxed||op.from_muxed||op.to===plan.sender)throw 22;
+if(seenIds.has(op.id)){if(seenIds.get(op.id)!==JSON.stringify(op))throw 13;continue}
+seenIds.set(op.id,JSON.stringify(op));evidence.push(op);
+if(op.asset_type!=='native'){wrong.push(op);continue}
+let x=units(op.amount);sent+=x;received.set(op.to,(received.get(op.to)||0n)+x)}
+let rows=plan.rows.map(r=>{const a=units(r.amount),v=received.get(r.to)||0n;received.delete(r.to);credited+=v>a?a:v;excess+=v>a?v-a:0n;
+return {...r,received:fmt(v),status:v>a?28:v===a?19:v?27:wrong.some(x=>x.to===r.to)?25:26}});
+for(let [to,v] of received){unlisted+=v;rows.push({to,id:'—',amount:'0',received:fmt(v),status:24})}
+return {rows,sent:fmt(sent),credited:fmt(credited),outstanding:fmt(units(plan.budget)-credited),excess:fmt(excess),unlisted:fmt(unlisted),wrong,evidence}}
+async function scan(plan){
+const root='https://horizon-testnet.stellar.org';
+async function get(path){const r=await fetch(root+path,{signal:AbortSignal.timeout(15000),cache:'no-store'});if(!r.ok)throw 13;return r.json()}
+const net=await get('');if(net.network_passphrase!=='Test SDF Network ; September 2015'||!net.history_elder_ledger||!net.history_latest_ledger)throw 13;
+const first=await get('/ledgers/'+net.history_elder_ledger),last=await get('/ledgers/'+net.history_latest_ledger);
+if(!(Date.parse(first.closed_at)<=Date.parse(plan.start)&&Date.parse(last.closed_at)>Date.parse(plan.start)))throw 13;
+let cursor=String((BigInt(last.sequence)+1n)<<32n),ops=[];
+for(let i=0;i<50;i++){
+const list=(await get('/accounts/'+plan.sender+'/operations?order=desc&limit=200&cursor='+cursor))._embedded.records;
+for(const op of list){
+if(!Number.isFinite(Date.parse(op.created_at)))throw 13;
+if(Date.parse(op.created_at)<=Date.parse(plan.start))return {cutoff:last.closed_at,ops};
+if(op.source_account===plan.sender&&op.type!=='payment'&&op.transaction_successful&&Date.parse(op.created_at)<=Date.parse(plan.end))throw 22;
+if(op.type==='payment')ops.push(op)
+}
+if(list.length<200)return {cutoff:last.closed_at,ops};cursor=list.at(-1).paging_token;if(!/^\d+$/.test(cursor))throw 13
+}throw 13}
+const template='obligation_id,destination,amount\n'+[1,2,3,4].map(i=>'G0'+i+','+exampleG(i)+',100').join('\n');
+function pretend(plan){return [1,2,3,3,5].map((n,i)=>({id:'demo-'+i,from:plan.sender,to:exampleG(n),type:'payment',transaction_successful:true,asset_type:'native',amount:n===2?'60':n===5?'25':'100',created_at:new Date(Date.parse(plan.start)+1000).toISOString()}))}
+let current=null;
+const textSet=()=>campaignLabels[languages.indexOf(t)];
+function saveFile(name,s){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function panel(p){
+const c=textSet(),m=menu[languages.indexOf(t)],b=(id,label,primary=false)=>'<button type="button" data-flow="'+id+'" class="'+(primary?'primary':'')+'" '+(p.busy?'disabled':'')+'>'+label+'</button>';
+let s='<section class="flow">'+b('list','‹ '+m[1])+'<h3>'+esc(p.name)+' · '+p.amount+' XLM</h3><aside>'+c[21]+'</aside>';
+if(!p.plan)s+='<label>'+c[1]+'<input id="sender" dir="ltr" maxlength="56" value="'+esc(p.sender)+'"></label><label>'+c[2]+' UTC<input type="datetime-local" dir="ltr" id="until" value="'+esc(p.until)+'"></label><div class="bar">'+b('template',c[18])+b('upload',t[52])+'</div><input hidden id="inputCSV" type="file" accept=".csv"><p>'+esc(p.filename)+'</p><code dir="ltr">obligation_id,destination,amount</code><div class="bar">'+b('review',c[25],true)+'</div>';
+else{
+const plan=p.plan,r=p.report?.result;
+s+='<div>'+c[1]+'<p dir=ltr>'+plan.sender+'</p>'+c[2]+' <bdi>'+plan.end+'</bdi></div>';
+if(!p.hash)s+='<div class="bar">'+b('change',words[languages.indexOf(t)][23])+b('approve',c[4],true)+'</div>';
+else s+='<h3>'+c[20]+' · SHA-256</h3><code dir="ltr">'+p.hash+'</code><p>'+c[5]+'</p><div class="bar">'+b('scan',p.demo?c[7]:c[6],true)+'</div>';
+if(r)s+='<h3>'+(p.demo?c[7]:c[19])+'</h3><p>'+c[23]+' <bdi>'+p.report.cutoff+'</bdi></p>'+[[t[13],r.credited],[t[14],r.outstanding],[c[17],r.excess],[t[24],r.unlisted]].map(([k,v])=>'<div class="ledger">'+k+'<bdi>'+v+' XLM</bdi></div>').join('')+'<p>'+c[24]+'</p><div class="bar">'+b('export',c[8])+b('compare',c[9])+'</div><input type=file accept=".json" id="inputProof" hidden>';
+s+='<p>'+c[5]+'</p>'+(r?r.rows:plan.rows).map(x=>'<details><summary>'+esc(x.id)+' · '+(r?(x.status===26&&Date.parse(p.report.cutoff)<Date.parse(plan.end)?m[28]:t[x.status])+' · '+x.received+' / ':'')+x.amount+' XLM</summary><bdi>'+x.to+'</bdi>'+(r?r.evidence.filter(o=>o.to===x.to).map(o=>'<p dir=ltr>'+esc(o.id)+' · '+esc(o.amount)+' '+esc(o.asset_code||'XLM')+' '+esc(o.transaction_hash||'')+'</p>').join(''):'')+'</details>').join('');
+if(r)s+=r.wrong.map(o=>'<p>'+t[25]+' · '+esc(o.to)+' · '+esc(o.asset_code)+'</p>').join('')
+}
+return s+'<p role=status>'+ (p.busy?c[14]:p.message?c[p.message]+(p.row?' #'+p.row:''):'')+'</p></section>'}
+setup.addEventListener('input',e=>{if(current&&['sender','until'].includes(e.target.id))current[e.target.id]=e.target.value});
+setup.addEventListener('click',async e=>{
+const a=e.target.closest('[data-flow]')?.dataset.flow;if(!a)return;
+if(a==='example'){current={name:t[10]+' 04',amount:'400',sender:exampleG(7),until:new Date(Date.now()+86400000).toISOString().slice(0,16),csv:template,filename:'sample.csv',demo:true};projects.push(current);desk();return}
+if(a.startsWith('open')){current=projects[+a.slice(4)];desk();return}
+const p=current;if(!p||p.busy)return;
+if(a==='list'){current=null;desk();return}
+if(a==='template')return saveFile('Antipaying.csv',template);
+if(a==='export')return saveFile('Antipaying-evidence.json',JSON.stringify(p.report,null,2));
+if(a==='upload'||a==='compare'){
+const f=$(a==='upload'?'inputCSV':'inputProof');
+f.onchange=async()=>{const file=f.files[0];if(!file)return;p.message=0;p.row=0;p.busy=true;desk();
+try{if(file.size>(a==='upload'?100000:30000000))throw 10;const s=await file.text();if(a==='upload'){p.csv=s;p.filename=file.name;p.demo=false}else p.message=s.trim()===JSON.stringify(p.report,null,2)?15:16}
+catch{p.message=a==='upload'?10:16;if(a==='upload'){p.csv='';p.filename=''}}
+finally{p.busy=false;if(current===p)desk()}};f.click();return}
+p.message=0;p.row=0;
+try{
+if(a==='review'){if(!validG(p.sender||'')||!(Date.parse(p.until+'Z')>Date.now()+2000))throw 12;
+p.plan={version:1,network:'Stellar Testnet',mode:p.demo?'sample':'testnet',name:p.name,sender:p.sender,end:new Date(p.until+'Z').toISOString(),budget:fmt(units(p.amount)),rows:schedule(p.csv||'',p.amount,p.sender)}}
+if(a==='change'&&!p.hash)p.plan=null;
+if(a==='approve'&&!p.hash){if(Date.parse(p.plan.end)<=Date.now()+1000)throw 12;p.busy=true;desk();p.plan.start=new Date().toISOString();p.plan.nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)));p.hash=await digest(p.plan)}
+if(a==='scan'&&p.hash){p.busy=true;p.report=null;desk();
+const run=p.demo?{cutoff:p.plan.end,ops:pretend(p.plan)}:await scan(p.plan);
+p.report={plan:p.plan,digest:p.hash,cutoff:run.cutoff,result:reconcile(p.plan,run.ops)}}
+}catch(err){p.message=typeof err==='number'?err:err.row?10:13;p.row=err.row}
+finally{p.busy=false;if(current===p)desk()}
+});
+let page=0,seen=new Set(),projects=[],team=[],events=[],pending=false,buffer={};
+const issues=data.filter(d=>d.s!==19);
+function resetDesk(){current=null;page=0;seen.clear();projects=[];team=[];events=[];pending=false;buffer={}}
+function desk(){
+const l=languages.indexOf(t),m=menu[l],w=words[l],money=v=>'<bdi dir=ltr>'+new Intl.NumberFormat(t[0],{maximumFractionDigits:7}).format(v)+' XLM</bdi>';
+const button=(id,label,style='')=>'<button type="button" class="'+style+'" data-op="'+id+'">'+label+'</button>';
+const line=(a,b)=>'<div class="ledger"><div>'+a+'</div><div>'+b+'</div></div>';
+const user=x=>'<bdi>'+esc(x)+'</bdi>';
+const metrics='<div class="metrics">'+totals.map((v,i)=>'<div><span>'+t[i+12]+'</span><strong>'+money(v)+'</strong></div>').join('')+'</div>';
+const campaign=line(button('2',t[10])+' · '+w[29],money(totals[0]));
+const exception=d=>'<details '+(buffer.open==d.i?'open':'')+'><summary>'+user(recipient(t,d))+' · '+t[d.s]+' <small>'+(seen.has(d.i)?'✓ '+m[13]:m[28])+'</small></summary>'+line(t[12],money(d.a))+line(t[21],money(d.r))+'<p>'+t[d.info]+'</p>'+button('mark'+d.i,m[seen.has(d.i)?15:14])+'</details>';
+let body='';
+if(page===0)body='<div class="bar"><h3>'+t[10]+'</h3>'+button(3,m[22],'primary')+'</div>'+metrics+'<div class="bar"><span>'+m[23]+'</span><strong>76%</strong></div><div class="track"><div></div></div><p>'+t[38]+'</p>'+line('<h3>'+m[3]+'</h3>',m[28]+' '+(issues.length-seen.size)+' / '+issues.length)+issues.map(exception).join('');
+if(page===1&&current)body=panel(current);else if(page===1||page===5){
+const group=page===5;
+body=group?line(user(profile.person),w[22])+team.map((a,i)=>line(user(a.name),m[a.role]+' · '+button('remove'+i,m[19]))).join(''):campaign+'<button class="primary" data-flow="example">'+textSet()[3]+' · 400 XLM</button>'+projects.map((a,i)=>line(user(a.name)+' · '+(a.hash?textSet()[20]:m[11]),'<button data-flow="open'+i+'">'+textSet()[0]+'</button>')).join('');
+body+='<form id="newItem" novalidate><h3>'+m[group?18:8]+'</h3><label>'+ (group?w[11]:m[9])+'<input id="entry" dir=auto maxlength=60 value="'+esc(buffer.entry)+'"></label>'+(group?'<label>'+['Role','角色','Rol','Rôle','الدور','תפקיד','Rolle','역할','役割'][l]+'<select id="role"><option value="16">'+m[16]+'</option><option value="17" '+(buffer.role==17?'selected':'')+'>'+m[17]+'</option></select></label>':'<label>'+m[10]+' · XLM<input id="amount" inputmode="decimal" dir=ltr maxlength=20 placeholder="0.00" value="'+esc(buffer.amount)+'"></label>')+'<p role="alert" id="msg"></p><button class="primary">'+m[group?18:12]+'</button></form>';
+}
+if(page===2)body='<h3>'+t[10]+'</h3><p>'+t[15]+'</p>'+data.map(d=>d.s===19?line(user(recipient(t,d))+' · ✓ '+t[19],money(d.r)):exception(d)).join('');
+if(page===3)body=line(t[10],button('pending',pending?m[29]:m[28]))+issues.filter(d=>!pending||!seen.has(d.i)).map(exception).join('')+line(m[13],seen.size+' / '+issues.length);
+if(page===4)body=campaign+metrics+'<p>'+t[58]+'</p><div class="bar">'+button('export',t[11],'primary')+button('verify',t[4])+'</div><p>'+t[48]+'</p>';
+if(page===6)body=events.map(e=>line(m[e.k]+' · '+(e.x===null?t[10]:typeof e.x==='number'?recipient(t,data[e.x]):user(e.x)),new Date(e.time).toLocaleTimeString(t[0]))).join('')||'<p>'+m[20]+'</p>';
+if(page===7)body=line(w[11],user(profile.person))+line(w[3],user(profile.email))+line(w[12],user(profile.org))+line(w[13],w[profile.kind])+button('edit',w[23],'primary');
+setup.innerHTML='<div class="rail"><h3>'+user(profile.org)+'</h3><div class="tag">'+m[21]+'</div><div class="links">'+m.slice(0,8).map((x,i)=>'<button data-op="'+i+'" '+(page===i?'aria-current="page"':'')+'>'+x+'</button>').join('')+button('logout',w[25])+'</div></div><div class="sheet"><div class="tag">'+t[9]+'</div><h2 tabindex="-1" id="stage">'+m[page]+'</h2>'+body+'<aside>'+w[2]+'</aside></div>';
+const form=$('newItem');
+if(form){
+form.oninput=e=>buffer[e.target.id]=e.target.value;
+form.onsubmit=e=>{
+e.preventDefault();const name=$('entry').value.trim(),group=page===5;
+const names=group?[profile.person,...team.map(x=>x.name)]:[...languages.map(x=>x[10]),...projects.map(x=>x.name)];
+if(!name||names.some(x=>x.toLowerCase()===name.toLowerCase())){$('msg').textContent=name?m[26]:w[28];return}
+if(group)team.push({name,role:$('role').value});else{
+const amount=$('amount').value.trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)%16)).replace(/[,٫]/,'.');
+if(!/^\d{1,9}(\.\d{1,7})?$/.test(amount)||Number(amount)<=0){$('msg').textContent=m[27];return}
+current={name,amount};projects.push(current)}
+events.unshift({time:Date.now(),k:group?18:12,x:name});buffer={};desk()
+}}
+}
+setup.addEventListener('click',e=>{
+if(step!==5)return;
+const key=e.target.closest('[data-op]')?.dataset.op;if(!key)return;
+buffer={};
+if(key==='logout'){resetDesk();profile=null;draft={};pin='';go(0);return}
+if(key==='edit'){draft={...profile};go(3);return}
+if(key==='export'){$('download').click();events.unshift({time:Date.now(),k:4,x:null});return}
+if(key==='verify'){$('check').showModal();return}
+if(key==='pending')pending=!pending;
+else if(key.startsWith('mark')){
+const i=Number(key.slice(4));if(seen.has(i))seen.delete(i);else seen.add(i);
+events.unshift({time:Date.now(),k:seen.has(i)?14:15,x:i});buffer.open=i
+}else if(key.startsWith('remove')){const item=team.splice(Number(key.slice(6)),1)[0];events.unshift({time:Date.now(),k:19,x:item.name})}
+else{current=null;page=Number(key);pending=false;go(5);return}
+desk();const target=setup.querySelector('[data-op="'+key+'"]')||$('stage');target.focus({preventScroll:true})
+});
+$('preview').onclick=()=>{if(!profile){resetDesk();profile={person:'Alex Kim',email:'demo@example.org',org:'Orbit Grants',kind:14};draft={...profile}}go(5)};
+$('lang').addEventListener('change',paint);paint();</script></html>

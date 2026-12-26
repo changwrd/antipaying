@@ -1,0 +1,67 @@
+{
+	"plan": {
+		"asset": "native",
+		"campaignId": "9c8edc9a-c064-407e-8fdf-8ed04fa3b102",
+		"contractId": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+		"deadline": "2030-01-02T00:00:00.000Z",
+		"networkPassphrase": "Test SDF Network ; September 2015",
+		"owner": "GAGQ2DINBUGQ2DINBUGQ2DINBUGQ2DINBUGQ2DINBUGQ2DINBUGQ3Y7Y",
+		"rows": [
+			{
+				"amountStroops": "1000000000",
+				"destination": "GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H",
+				"id": "G01"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEJXA",
+				"id": "G02"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQHGPC",
+				"id": "G03"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP",
+				"id": "G04"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKG7N",
+				"id": "G05"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK",
+				"id": "G06"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOZPI",
+				"id": "G07"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEARIHQ",
+				"id": "G08"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GAEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSH7S",
+				"id": "G09"
+			},
+			{
+				"amountStroops": "1000000000",
+				"destination": "GAFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAVXXV",
+				"id": "G10"
+			}
+		],
+		"salt": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+		"sender": "GAGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYXH2",
+		"totalStroops": "10000000000",
+		"version": 2
+	},
+	"digest": "aa26f4f925bcdccf9aa02f3da30f6e585458e76d4f1232425b1382a64e5c2d6a"
+}

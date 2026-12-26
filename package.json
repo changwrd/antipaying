@@ -1,0 +1,49 @@
+{
+  "name": "antipaying",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^22.14.0 || ^24.0.0",
+    "npm": ">=10.9.2"
+  },
+  "packageManager": "npm@10.9.2",
+  "scripts": {
+    "verify": "node apps/verifier/run.mjs",
+    "worker": "node --env-file=private/dev/scan.env apps/worker/run.mjs",
+    "dev": "next dev apps/web --webpack -H localhost",
+    "build": "tsc && next build apps/web --webpack",
+    "typecheck": "tsc --noEmit && tsc -p apps/web --noEmit",
+    "lint": "biome lint apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
+    "format": "biome format --write apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
+    "format:check": "biome format apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
+    "test": "tsc && node --test dist/tests/domain.test.js dist/tests/auth.test.js dist/tests/stellar.test.js dist/tests/payments.test.js && node scripts/vector.mjs",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "test:stellar": "tsc && node scripts/testnet.mjs",
+    "test:db": "tsc && node scripts/database.mjs test",
+    "db:dev": "node scripts/database.mjs dev",
+    "db:migrate": "node scripts/database.mjs migrate",
+    "test:e2e": "node scripts/database.mjs test --http"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.11",
+    "@types/node": "22.15.30",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3",
+    "jsqr": "1.4.0"
+  },
+  "type": "module",
+  "overrides": {
+    "@stellar/stellar-sdk": {
+      "axios": "1.23.0"
+    },
+    "@stellar/varial-sdk": {
+      "semver": "7.8.6"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# Phase 3F audit reports
+
+A Reviewer opens Reports for a completed reconciliation snapshot and issues the private package. The same snapshot retains its original report ID, timestamp and seal. A newer scan produces a separate snapshot. Treat private JSON, reconciliation CSV and printed PDFs as sensitive. Download PDF generates a local A4 file without a print dialog or browser headers. The authenticated private view uses the current organization name as a display label. Reopened JSON has only the sealed organization ID. Summary files omit both. Dates use UTC. Complex scripts are rendered with local browser fonts, so those labels may not be text searchable. Only JSON supports full replay.
+
+An Owner can view the summary and explicitly share it with recent MFA. The bearer link expires after 24 hours. Revocation stops future retrieval. It cannot recall copies or screenshots. The link includes a digest and access token in the fragment. Avoid logging or forwarding it. Anyone with that link can read the summary. No wallet or account is required at `/verify`. A private QR instead opens the file checker with the expected digest and grants no access.
+
+## Independent checks
+
+Obtain the Testnet contract ID, immutable owner and deployed Wasm SHA-256 through a trusted channel independent of the package. Compare with the deployment runbook. Obtain the expected report SHA-256 independently where possible. Run `npm run build` then `npm run verify -- report.json testnet CONTRACT_ID OWNER_ADDRESS WASM_SHA256 EXPECTED_REPORT_SHA256`. The final digest argument is optional. An untrusted digest bundled with a file cannot establish its author. The approved schedule is committed on-chain. The report itself is not signed by the Owner.
+
+The verifier checks the package seal and structure, recomputes private totals in stroops, verifies the Testnet approval and contract receipt, and compares the eligible operations through the declared ledger cutoff against an independent scan. The CLI exits 0 for a reproduced result, including provisional results, 1 for an invalid package and 2 for unavailable or insufficient evidence. Always inspect the status. Provisional coverage cannot establish final nonpayment. A redacted summary lacks the schedule and individual operations required for recalculation. Missing network history may prevent replay even when a file remains intact. Local file verification contacts Stellar Testnet for public evidence. It does not upload the file to Antipaying.
+
+## Verification link configuration
+
+The optional `REPORT_ORIGIN` overrides `APP_ORIGIN` for report links only. Set it only to a trusted origin serving this same verifier and report backend. Leave it unset for the existing development setup. Restart Next.js after changing it. Enter a canonical HTTPS origin without credentials, path, trailing slash, query or fragment. Loopback is accepted only in development and marked local to this device. Invalid or missing configuration disables PDF download and new sharing. It does not prevent revocation or local JSON and CSV export.
+
+A private QR links to `/verify#file=<report digest>`. It never embeds the file or grants access to it. The clickable QR and label refer to the same verification origin. A shared summary QR may contain the bearer token. Treat that PDF as a copy of the link. Compare the matching JSON against the QR digest and independently check the financial figures against the PDF. A matching digest authenticates neither the visible PDF text nor a display name.

@@ -1,0 +1,9 @@
+{
+	"name": "@antipaying/stellar",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@stellar/stellar-sdk": "17.5.0",
+		"zod": "4.6.7"
+	}
+}

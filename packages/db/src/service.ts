@@ -1,0 +1,314 @@
+import { createHash, randomBytes } from "node:crypto";
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { sql, type SQL } from "drizzle-orm";
+import {
+	importCsv,
+	freezePlan,
+	randomSalt,
+	commitment,
+	TESTNET,
+	stroops,
+	type Row,
+} from "../../domain/src/index.js";
+export const hash = (value: string) =>
+	createHash("sha256").update(value).digest("hex");
+export const secret = () => randomBytes(32).toString("hex");
+export class Denied extends Error {
+	constructor(readonly status: number) {
+		super(String(status));
+	}
+}
+export type Role = "owner" | "reviewer" | "distributor";
+export type Session = {
+	id: string;
+	mfa: boolean;
+	fresh: boolean;
+	orgs: { id: string; name: string; role: Role }[];
+};
+export type Query = <T>(query: SQL) => Promise<T[]>;
+type Version = {
+	id: string;
+	author: string;
+	state: string;
+	name: string;
+	revision: number;
+	sender: string;
+	budget: string;
+	deadline: string;
+	digest: string | null;
+	pending_hash?: string | null;
+	closed_at?: string | null;
+	tx_hash?: string | null;
+	ledger?: string | null;
+	owner_key: string | null;
+	contract: string | null;
+	total: number;
+};
+export type Draft = {
+	name: string;
+	sender: string;
+	budget: string;
+	deadline: string;
+	bytes: Uint8Array;
+	revision: number;
+	id?: string | undefined;
+};
+export class Workspace {
+	constructor(
+		private q: Query,
+		readonly session: Session,
+		readonly org: string,
+	) {}
+	async manage(
+		action: string,
+		target: string | null,
+		label: string | null,
+		detail: string | null,
+		role: Role | null,
+	) {
+		const invite = action === "invite" ? secret() : undefined;
+		await this.q(
+			sql`select manage(${action},${target},${label},${invite ? hash(invite) : detail},${role}::member_role)`,
+		);
+		// Check only after manage has authorized the owner and locked this organization.
+		// Throwing rolls back both the invitation and its audit entry.
+		if (
+			invite &&
+			(
+				await this.q(
+					sql`select 1 from members() where lower(email)=lower(${label}::text) limit 1`,
+				)
+			).length
+		)
+			throw new Denied(409);
+		return invite;
+	}
+	async overview() {
+		// Same transaction and tenant policies as the campaign list. Count each current revision once.
+		const [summary] = await this.q<{
+			count: number;
+			drafts: number;
+			reviews: number;
+			budget: string;
+		}>(
+			sql`select count(*)::int as count, count(*) filter(where c.state='draft')::int drafts, count(*) filter(where c.state='review' and not exists(select from commitments where campaign=c.id))::int reviews, coalesce(sum(v.budget),0)::text budget from campaigns c join plan_versions v on v.org=c.org and v.campaign=c.id and v.revision=c.revision where c.org=${this.org}`,
+		);
+		if (!summary) throw new Denied(503);
+		return {
+			summary,
+			trustedOwner:
+				(
+					await this.q<{ trusted_owner: string | null }>(
+						sql`select trusted_owner from organizations where id=${this.org}`,
+					)
+				)[0]?.trusted_owner ?? null,
+			coverage: (
+				await this.q<{
+					credited: string | null;
+					outstanding: string | null;
+					provisional: boolean;
+					stale: boolean;
+					covered: number;
+					total: number;
+				}>(
+					sql`select sum((s.result#>>'{report,totals,credited}')::numeric)::text credited,sum((s.result#>>'{report,totals,outstanding}')::numeric)::text outstanding,bool_or(not s.final) provisional,bool_or(s.job is distinct from (select id from scan_jobs where campaign=c.campaign order by started desc limit 1)) stale,count(s.job)::int covered,count(*)::int total from commitments c left join lateral (select x.* from snapshots x join scan_jobs j on j.id=x.job where x.org=c.org and x.campaign=c.campaign and x.engine='stroops-v1' order by x.cutoff desc,j.finished desc limit 1) s on true where c.org=${this.org}`,
+				)
+			)[0],
+			recent: (await this.list()).slice(0, 5),
+			activity: (await this.activity()).slice(0, 5),
+		};
+	}
+	async team() {
+		const [profile] = await this.q<{ kind: string }>(
+			sql`select kind from organizations where id=${this.org}`,
+		);
+		const members = await this.q<{ person: string; email: string; role: Role }>(
+			sql`select * from members()`,
+		);
+		const invites = await this.q<{
+			id: string;
+			email: string;
+			role: Role;
+			expires: string;
+		}>(
+			sql`select id,email,role,expires from invitations where used is null and expires>now()`,
+		);
+		return { members, invites, kind: profile?.kind };
+	}
+	async activity() {
+		return this.q<{
+			id: string;
+			actor: string;
+			action: string;
+			at: string;
+			record: string;
+		}>(
+			sql`select id,actor,action,at,record from audit_events order by at desc limit 100`,
+		);
+	}
+	async list(search = "", state = "", page = 0, until = "", oldest = false) {
+		return this.q<Version>(
+			sql`select c.id,c.author,c.revision,case when r.tx_hash is null then c.state::text else 'confirmed' end state,v.name,v.sender,v.budget,v.deadline,f.digest,f.owner_key,f.contract,count(*) over()::int total from campaigns c join plan_versions v on v.campaign=c.id and v.revision=c.revision left join frozen f on f.campaign=c.id left join commitments r on r.campaign=c.id where (position(lower(${search}) in lower(v.name||c.id::text))>0) and (${state}='' or (case when r.tx_hash is null then c.state::text else 'confirmed' end)=${state}) and v.deadline<=${until || "infinity"}::timestamptz order by v.created ${oldest ? sql`asc` : sql`desc`},c.id limit 20 offset ${page * 20}`,
+		);
+	}
+	async detail(id: string, rev?: number) {
+		const [version] = await this.q<Version>(
+			sql`select c.id,c.author,case when r.tx_hash is null then c.state::text else 'confirmed' end state,v.name,v.sender,v.budget,v.deadline,v.revision,f.digest,f.owner_key,f.contract,r.tx_hash,r.ledger,r.closed_at,(select expected_hash from approval_attempts where campaign=f.campaign and state='unknown') pending_hash from campaigns c join plan_versions v on v.campaign=c.id and v.revision=coalesce(${rev ?? null}::int,c.revision) left join frozen f on f.campaign=c.id and f.revision=v.revision left join commitments r on r.campaign=f.campaign where c.id=${id}`,
+		);
+		if (!version) throw new Denied(404);
+		const rows = await this.q<Row>(
+			sql`select id,destination,amount::text as "amountStroops" from obligations where campaign=${id} and revision=${version.revision} order by id collate "C"`,
+		);
+		const history = await this.q<{ revision: number; created: string }>(
+			sql`select revision,created from plan_versions where campaign=${id} order by revision desc`,
+		);
+		return { version, rows, history };
+	}
+	async save(d: Draft) {
+		const rows = importCsv(d.bytes, { ...d, nowMs: Date.now() });
+		const id =
+			d.id ??
+			(
+				await this.q<{ id: string }>(
+					sql`insert into campaigns(org,author) values(tenant(),actor()) returning id`,
+				)
+			)[0]?.id;
+		if (!id) throw new Denied(409);
+		const [updated] = await this.q<{ revision: number }>(
+			sql`update campaigns set revision=revision+1 where id=${id} and revision=${d.revision} and state='draft' returning revision`,
+		);
+		if (!updated) throw new Denied(409);
+		const revision = updated.revision;
+		await this.q(
+			sql`insert into plan_versions(org,campaign,revision,name,sender,budget,deadline) values(tenant(),${id},${revision},${d.name},${d.sender},${String(stroops(d.budget))},${d.deadline})`,
+		);
+		await this.q(
+			sql`insert into obligations(org,campaign,revision,id,destination,amount) select tenant(),${id},${revision},id,destination,"amountStroops"::numeric from jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as x(id text,destination text,"amountStroops" text)`,
+		);
+		await this.q(sql`select record_event('draft',${id})`);
+		return id;
+	}
+	async submit(id: string, revision: number) {
+		const [locked] = await this.q(
+			sql`select id from campaigns where id=${id} and revision=${revision} and state='draft' for update`,
+		);
+		if (!locked) throw new Denied(409);
+		const { version, rows } = await this.detail(id);
+		const [trust] = await this.q<{ trusted_owner: string; contract: string }>(
+			sql`select trusted_owner,contract from organizations`,
+		);
+		if (!trust?.trusted_owner || !trust.contract) throw new Denied(503);
+		if (new Date(version.deadline).getTime() <= Date.now())
+			throw new Denied(422);
+		const plan = freezePlan({
+			version: 2,
+			asset: "native",
+			campaignId: id,
+			sender: version.sender,
+			owner: trust.trusted_owner,
+			contractId: trust.contract,
+			networkPassphrase: TESTNET,
+			salt: randomSalt(),
+			deadline: new Date(version.deadline).toISOString(),
+			totalStroops: version.budget,
+			rows,
+		});
+		const { bytes, digest } = await commitment(plan);
+		await this.q(
+			sql`insert into frozen values(tenant(),${id},${revision},decode(${Buffer.from(bytes).toString("hex")},'hex'),${digest},${plan.owner},${plan.contractId})`,
+		);
+		await this.q(sql`update campaigns set state='review' where id=${id}`);
+		await this.q(sql`select record_event('review',${id})`);
+		return digest;
+	}
+}
+export class Store {
+	readonly pool: Pool;
+	readonly identity: Pool;
+	constructor(url: string, identityUrl: string, max = 5) {
+		if (!url || !identityUrl || url === identityUrl) throw new Denied(503);
+		if (
+			new URL(url).username !== "ap_app" ||
+			new URL(identityUrl).username !== "ap_identity"
+		)
+			throw new Denied(503);
+		const connect = (connectionString: string) =>
+			new Pool({
+				connectionString,
+				max,
+				connectionTimeoutMillis: 5000,
+				options: "-c search_path=ap,pg_catalog -c statement_timeout=10000",
+			});
+		this.pool = connect(url);
+		this.identity = connect(identityUrl);
+	}
+	async close() {
+		await Promise.all([this.pool.end(), this.identity.end()]);
+	}
+	async throttle(key: string, max: number) {
+		const result = await this.identity.query(
+			"insert into limits values($1,1,now()+interval '5 minutes') on conflict(bucket) do update set hits=case when limits.until_at<now() then 1 else limits.hits+1 end,until_at=case when limits.until_at<now() then excluded.until_at else limits.until_at end returning hits",
+			[hash(key)],
+		);
+		if (result.rows[0].hits > max) throw new Denied(429);
+	}
+	async issue(id: string, email: string, mfa: boolean) {
+		const token = secret();
+		await drizzle(this.identity).transaction(async (tx) => {
+			await tx.execute(
+				sql`insert into users(id,email) values(${id},${email}) on conflict(id) do update set email=excluded.email`,
+			);
+			await tx.execute(
+				sql`insert into sessions(token,person,mfa) values(${hash(token)},${id},${mfa})`,
+			);
+		});
+		return token;
+	}
+	async recover(id: string) {
+		await this.identity.query("select recover_sessions($1)", [id]);
+	}
+	async run<T>(
+		token: string,
+		org: string,
+		fn: (workspace: Workspace, q: Query) => Promise<T>,
+	) {
+		return drizzle(this.pool).transaction(async (tx) => {
+			const q: Query = async <V>(query: SQL) =>
+				(await tx.execute(query)).rows as V[];
+			await q(
+				sql`select set_config('ap.token',${hash(token)},true),set_config('ap.org',${org},true)`,
+			);
+			const [row] = await q<{ s: Session | null }>(
+				sql`select identity_info() s`,
+			);
+			if (!row?.s) throw new Denied(401);
+			if (org && !row.s.orgs.some((o) => o.id === org)) throw new Denied(404);
+			return fn(new Workspace(q, row.s, org), q);
+		});
+	}
+	async create(token: string, name: string, kind: string, display: string) {
+		return this.run(
+			token,
+			"",
+			async (_, q) =>
+				(
+					await q<{ id: string }>(
+						sql`select create_org(${name},${kind},${display}) id`,
+					)
+				)[0]?.id,
+		);
+	}
+	async join(token: string, invite: string) {
+		return this.run(
+			token,
+			"",
+			async (_, q) =>
+				(await q<{ id: string }>(sql`select join_org(${hash(invite)}) id`))[0]
+					?.id,
+		);
+	}
+	async logout(token: string) {
+		await this.run(token, "", async (_, q) => q(sql`select finish_session()`));
+	}
+}
