@@ -38,6 +38,8 @@ type Version = {
 	deadline: string;
 	digest: string | null;
 	pending_hash?: string | null;
+	pending_end?: number | null;
+	pending_state?: string | null;
 	closed_at?: string | null;
 	tx_hash?: string | null;
 	ledger?: string | null;
@@ -154,7 +156,7 @@ export class Workspace {
 	}
 	async detail(id: string, rev?: number) {
 		const [version] = await this.q<Version>(
-			sql`select c.id,c.author,case when r.tx_hash is null then c.state::text else 'confirmed' end state,v.name,v.sender,v.budget,v.deadline,v.revision,f.digest,f.owner_key,f.contract,r.tx_hash,r.ledger,r.closed_at,(select expected_hash from approval_attempts where campaign=f.campaign and state='unknown') pending_hash from campaigns c join plan_versions v on v.campaign=c.id and v.revision=coalesce(${rev ?? null}::int,c.revision) left join frozen f on f.campaign=c.id and f.revision=v.revision left join commitments r on r.campaign=f.campaign where c.id=${id}`,
+			sql`select c.id,c.author,case when r.tx_hash is null then c.state::text else 'confirmed' end state,v.name,v.sender,v.budget,v.deadline,v.revision,f.digest,f.owner_key,f.contract,r.tx_hash,r.ledger,r.closed_at,a.expected_hash pending_hash,extract(epoch from a.expires)::integer pending_end,case when a.dispatch_at is not null then 'dispatched' when a.invalidated then 'blocked' else a.state end pending_state from campaigns c join plan_versions v on v.campaign=c.id and v.revision=coalesce(${rev ?? null}::int,c.revision) left join frozen f on f.campaign=c.id and f.revision=v.revision left join commitments r on r.campaign=f.campaign left join approval_attempts a on a.campaign=f.campaign and a.signer=actor() and a.state in ('pending','unknown') where c.id=${id}`,
 		);
 		if (!version) throw new Denied(404);
 		const rows = await this.q<Row>(
@@ -253,12 +255,58 @@ export class Store {
 		);
 		if (result.rows[0].hits > max) throw new Denied(429);
 	}
-	async issue(id: string, email: string, mfa: boolean) {
+	async generation(email: string): Promise<string> {
+		const r = await this.identity.query(
+			"select auth_generation from users where email=$1",
+			[email],
+		);
+		return r.rows[0]?.auth_generation ?? "0";
+	}
+	// Commit the fence before contacting the provider. Only a completed fresh reset may lift it.
+	async protectReset(id: string, email: string, change: () => Promise<void>) {
+		const client = await this.identity.connect();
+		let stage = "lock";
+		try {
+			const lock = await client.query(
+				"select pg_try_advisory_lock(hashtextextended($1,0)) ok",
+				[id],
+			);
+			if (!lock.rows[0].ok) throw new Denied(409);
+			stage = "fence";
+			await client.query("begin");
+			await client.query(
+				"insert into users(id,email,recovering) values($1,$2,true) on conflict(id) do update set recovering=true",
+				[id, email],
+			);
+			await client.query("select recover_sessions($1)", [id]);
+			const generation = (
+				await client.query("select auth_generation from users where id=$1", [
+					id,
+				])
+			).rows[0].auth_generation;
+			await client.query("commit");
+			stage = "provider";
+			await change();
+			stage = "release";
+			const result = await client.query(
+				"update users set recovering=false,auth_generation=auth_generation+1 where id=$1 and auth_generation=$2 and recovering",
+				[id, generation],
+			);
+			if (result.rowCount !== 1) throw new Denied(503);
+		} catch (error) {
+			console.error("auth.recovery_incomplete", { stage });
+			throw error;
+		} finally {
+			client.release(true);
+		}
+	}
+	async issue(id: string, email: string, mfa: boolean, generation = "0") {
 		const token = secret();
 		await drizzle(this.identity).transaction(async (tx) => {
-			await tx.execute(
-				sql`insert into users(id,email) values(${id},${email}) on conflict(id) do update set email=excluded.email`,
+			const user = await tx.execute(
+				sql`insert into users(id,email) values(${id},${email}) on conflict(id) do update set email=excluded.email where not users.recovering and users.auth_generation=${generation} returning id`,
 			);
+			if (!user.rows.length) throw new Denied(409);
 			await tx.execute(
 				sql`insert into sessions(token,person,mfa) values(${hash(token)},${id},${mfa})`,
 			);

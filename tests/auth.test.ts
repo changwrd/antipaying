@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SupabaseProvider, account } from "../apps/web/lib/auth.js";
 const email = "synthetic@example.org";
-const provider = new SupabaseProvider();
+const provider = new SupabaseProvider((_id, _email, change) => change());
 const input = { email, password: "synthetic-test-value" };
 process.env.SUPABASE_URL = "https://auth.invalid";
 process.env.SUPABASE_PUBLISHABLE_KEY = "synthetic";
@@ -261,4 +261,89 @@ test("audit links require a canonical HTTPS origin outside local development", (
 		reportOrigin("https://audit.example.test", true),
 		"https://audit.example.test",
 	);
+});
+test("only an unfinished personal authenticator can be cancelled; replacement gets a new factor", async (t) => {
+	let status = "unverified";
+	let removed = 0;
+	t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+		const current = {
+			...user,
+			factors: status ? [{ id: "pending", factor_type: "totp", status }] : [],
+		};
+		const path = new URL(url).pathname;
+		if (path.endsWith("/token"))
+			return Response.json({ ...session, user: current });
+		if (init.method === "DELETE") {
+			assert.ok(path.endsWith("/pending"));
+			removed++;
+			status = "";
+			return Response.json({ id: "pending" });
+		}
+		if (path.endsWith("/factors"))
+			return Response.json({ id: "replacement", totp: { secret: "fixture" } });
+		return Response.json(current);
+	});
+	const cancel = (factor: string) =>
+		provider.authenticate({ ...input, action: "cancelEnrollment", factor });
+	assert.equal(
+		(await provider.authenticate({ ...input, action: "enroll" })).message,
+		"unfinished",
+	);
+	await assert.rejects(cancel("another"));
+	status = "verified";
+	await assert.rejects(cancel("pending"));
+	assert.equal(removed, 0);
+	status = "unverified";
+	assert.deepEqual(await cancel("pending"), { message: "cancelled" });
+	assert.equal(removed, 1);
+	await assert.rejects(cancel("pending"));
+	assert.equal(
+		(await provider.authenticate({ ...input, action: "enroll" })).factor,
+		"replacement",
+	);
+});
+test("failed local fence prevents provider password mutation", async (t) => {
+	let writes = 0;
+	const blocked = new SupabaseProvider(async () => {
+		throw Error("database unavailable");
+	});
+	t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+		if (init.method === "PUT") writes++;
+		return Response.json(url.endsWith("/verify") ? session : user);
+	});
+	await assert.rejects(
+		blocked.authenticate({ ...input, action: "reset", code: "123456" }),
+		/database unavailable/,
+	);
+	assert.equal(writes, 0);
+});
+test("global logout failure after a password write cannot report recovery success or leak provider text", async (t) => {
+	const events: unknown[] = [];
+	t.mock.method(console, "error", (...args: unknown[]) => events.push(args));
+	let changed = false;
+	t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+		const path = new URL(url).pathname;
+		if (path.endsWith("/verify")) return Response.json(session);
+		if (init.method === "PUT") changed = true;
+		if (path.endsWith("/logout"))
+			return Response.json(
+				{ message: "private-provider-detail" },
+				{ status: 400 },
+			);
+		return Response.json(user);
+	});
+	await assert.rejects(
+		provider.authenticate({ ...input, action: "reset", code: "123456" }),
+	);
+	assert.equal(changed, true);
+	const log = JSON.stringify(events);
+	assert.match(log, /logout/);
+	for (const value of [
+		email,
+		input.password,
+		"123456",
+		"private-provider-detail",
+		session.access_token,
+	])
+		assert.ok(!log.includes(value));
 });

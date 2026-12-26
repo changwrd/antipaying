@@ -95,8 +95,18 @@ async function handle(req: NextRequest) {
 		await db.throttle(`identity:${input.email}`, 12);
 		if (["register", "resend", "recover"].includes(action))
 			await db.throttle(`mail:${input.email}`, 3);
-		const result = await new SupabaseProvider().authenticate(input);
-		if (result.recovered) await db.recover(result.recovered);
+		const generation =
+			input.action === "login" || input.action === "enroll"
+				? await db.generation(input.email)
+				: "0";
+		const result = await new SupabaseProvider(
+			db.protectReset.bind(db),
+		).authenticate(input);
+		if (result.recovered) {
+			jar.delete(cookieName);
+			jar.delete("org");
+			jar.delete(csrf);
+		}
 		if (!result.identity)
 			return json({
 				message: result.message,
@@ -108,7 +118,7 @@ async function handle(req: NextRequest) {
 			await db.logout(token).catch((e) => {
 				if (!(e instanceof Denied && e.status === 401)) throw e;
 			});
-		const next = await db.issue(id, email, mfa);
+		const next = await db.issue(id, email, mfa, generation);
 		jar.set(cookieName, next, options);
 		jar.delete(csrf);
 		jar.delete("org");
@@ -207,6 +217,14 @@ async function handle(req: NextRequest) {
 		});
 	}
 	if (action.startsWith("approval.")) {
+		z.enum([
+			"approval.prepare",
+			"approval.validate",
+			"approval.signed",
+			"approval.cancel",
+			"approval.submit",
+			"approval.check",
+		]).parse(action);
 		await db.throttle(`approval:${token}`, 12);
 		const outcome = await db.run(token, org, (w, q) =>
 			approval(
@@ -231,7 +249,7 @@ async function handle(req: NextRequest) {
 		if (typeof outcome !== "function") return json(outcome);
 		const result = await outcome();
 		console.info("approval.dispatch", {
-			hash: raw.hash,
+			state: result.state,
 			status: result.status,
 		});
 		return json(result);
@@ -324,6 +342,8 @@ export async function POST(req: NextRequest) {
 	} catch (e) {
 		if (e instanceof HistoricalEvidence)
 			return json({ status: 409, reason: "historicalEvidence" }, 409);
+		if (e instanceof ApprovalDenied)
+			console.warn("approval.denied", { reason: e.reason, status: e.status });
 		if (e instanceof ApprovalDenied)
 			return json({ status: e.status, reason: e.reason }, e.status);
 		if (e instanceof TestnetError)

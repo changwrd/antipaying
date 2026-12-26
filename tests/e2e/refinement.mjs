@@ -133,6 +133,42 @@ export function refinement(origin) {
 					);
 				}
 			}
+			// Synthetic provider responses stay inside this isolated browser context.
+			await page.goto(`${origin}/enroll`, { waitUntil: "networkidle" });
+			const responses = [
+				{ message: "unfinished", factor: "old" },
+				{ message: "cancelled" },
+				{ message: "setup", setup: "synthetic-only", factor: "replacement" },
+				{ message: "cancelled" },
+			];
+			await page.route(`${origin}/api/v1`, (route) =>
+				route.fulfill({
+					json:
+						route.request().method() === "GET"
+							? { nonce: "fixture" }
+							: responses.shift(),
+				}),
+			);
+			for (const fresh of [false, true]) {
+				await page.locator("[name=email]").fill("fixture@example.org");
+				await page.locator("[name=password]").fill("synthetic-test-value");
+				await page.locator(".access form button.btn").click();
+				await page.locator("#cancelEnrollment").waitFor();
+				assert.equal(await page.locator("[name=code]").count(), Number(fresh));
+				if (fresh)
+					assert.equal(
+						await page
+							.locator(".access form button[type=submit]")
+							.first()
+							.getAttribute("class"),
+						"btn",
+					);
+				await page.locator("#cancelEnrollment").click();
+				await page.locator("[name=password]").waitFor();
+				assert.equal(await page.locator("[name=password]").inputValue(), "");
+				assert.equal(await page.locator(".access output").count(), 0);
+			}
+			assert.equal(responses.length, 0);
 			assert.deepEqual(issues, []);
 		} finally {
 			await browser.close();

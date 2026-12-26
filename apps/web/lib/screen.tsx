@@ -344,7 +344,13 @@ export function Screen({
 		if (status || !data)
 			return (
 				<section className="narrow">
-					<h1>{status === 503 ? t("error") : t("denied")}</h1>
+					<h1>
+						{status === 401
+							? t("sessionExpired")
+							: status === 503
+								? t("error")
+								: t("denied")}
+					</h1>
 					<a className="primary" href="/sign-in">
 						{t("login")}
 					</a>

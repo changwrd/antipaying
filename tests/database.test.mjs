@@ -236,7 +236,30 @@ test("approval RPC requires proof, tenant and a fresh request hash, then blocks 
 	await assert.rejects(step("cancel", next));
 	await assert.rejects(step("reserve", "c".repeat(64)));
 	await assert.rejects(step("confirmed", next));
+	const resetOwner = async () => {
+		await store.protectReset(owner.id, owner.email, async () => {});
+		owner.token = await store.issue(
+			owner.id,
+			owner.email,
+			true,
+			await store.generation(owner.email),
+		);
+	};
+	await resetOwner();
+	await assert.rejects(hold(next));
+	await assert.rejects(claim(next));
+	await assert.rejects(step("reserve", "d".repeat(64)));
 	await step("failed", next);
+	const exposed = "e".repeat(64);
+	await step("reserve", exposed);
+	await step("signed", exposed);
+	await hold(exposed);
+	await resetOwner();
+	assert.equal(await review(exposed), null);
+	await assert.rejects(hold(exposed));
+	await assert.rejects(claim(exposed));
+	await assert.rejects(step("reserve", "d".repeat(64)));
+	await step("failed", exposed);
 	assert.equal(await count(), 0);
 	await store.run(owner.token, a, (_, q) => q(sql`delete from wallet_proofs`));
 });
@@ -707,4 +730,50 @@ test("reviewer scan leases survive restart, isolate evidence and reject stale or
 			.rowCount,
 		0,
 	);
+});
+test("recovery invalidates all sessions before change, survives outage and blocks stale logins", async () => {
+	const u = await user("interrupted");
+	const stale = await store.generation(u.email);
+	const second = await store.issue(u.id, u.email, false, stale);
+	await assert.rejects(
+		store.protectReset(u.id, u.email, async () => {
+			await assert.rejects(read(u, ""));
+			await assert.rejects(read({ token: second }, ""));
+			throw Error("interruption");
+		}),
+		/interruption/,
+	);
+	const during = await store.generation(u.email);
+	await assert.rejects(store.issue(u.id, u.email, true, during));
+	let mid;
+	await store.protectReset(u.id, u.email, async () => {
+		mid = (
+			await db.query("select auth_generation from ap.users where id=$1", [u.id])
+		).rows[0].auth_generation;
+	});
+	await assert.rejects(store.issue(u.id, u.email, true, mid));
+	await assert.rejects(store.issue(u.id, u.email, true, stale));
+	await assert.rejects(store.issue(u.id, u.email, true, during));
+	assert.ok(
+		await store.issue(u.id, u.email, true, await store.generation(u.email)),
+	);
+});
+test("membership revocation invalidates concurrent sign-in and both active sessions", async () => {
+	const u = await user("revoked");
+	const org = await store.create(u.token, "Independent", "foundation", "U");
+	const peer = await user("isolated");
+	await store.join(
+		peer.token,
+		await store.run(u.token, org, (w) =>
+			w.manage("invite", null, peer.email, null, "reviewer"),
+		),
+	);
+	const version = await store.generation(peer.email);
+	const token = await store.issue(peer.id, peer.email, true, version);
+	await store.run(u.token, org, (w) =>
+		w.manage("revoke", peer.id, null, null, null),
+	);
+	await assert.rejects(read(peer, ""));
+	await assert.rejects(read({ token }, ""));
+	await assert.rejects(store.issue(peer.id, peer.email, true, version));
 });

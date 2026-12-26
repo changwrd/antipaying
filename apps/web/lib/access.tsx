@@ -28,7 +28,18 @@ export function Access({ t, action }: { t: Text; action: string }) {
 		if (busy) return;
 		const body = new FormData(e.currentTarget);
 		const resend = (e.nativeEvent as SubmitEvent).submitter?.id === "resend";
-		body.set("action", resend ? "resend" : challenge ? "login" : stage);
+		const cancel =
+			(e.nativeEvent as SubmitEvent).submitter?.id === "cancelEnrollment";
+		body.set(
+			"action",
+			cancel
+				? "cancelEnrollment"
+				: resend
+					? "resend"
+					: challenge
+						? "login"
+						: stage,
+		);
 		body.set("email", email.trim());
 		if (stage === "reset") {
 			for (const key of ["code", "totp"]) {
@@ -53,7 +64,15 @@ export function Access({ t, action }: { t: Text; action: string }) {
 			});
 			const result = await res.json();
 			if (!res.ok) {
-				if (stage === "reset" && res.status === 401) {
+				if (res.status === 409 && stage !== "reset") {
+					setNotice("sessionExpired");
+					setStage("login");
+					setPassword("");
+					setSetup("");
+					setFactor("");
+					return;
+				}
+				if (stage === "reset" && [401, 409, 503].includes(res.status)) {
 					setNotice("resetFailed");
 					return;
 				}
@@ -73,7 +92,20 @@ export function Access({ t, action }: { t: Text; action: string }) {
 				return;
 			}
 			show(false);
-			if (result.message === "challenge" || result.setup) {
+			if (result.message === "cancelled") {
+				setSetup("");
+				setFactor("");
+				setPassword("");
+				setStage("enroll");
+				setNotice("done");
+				return;
+			}
+			if (result.message === "unfinished") setNotice("unfinishedSetup");
+			if (
+				result.message === "unfinished" ||
+				result.message === "challenge" ||
+				result.setup
+			) {
 				setSetup(result.setup || "");
 				setFactor(result.factor || "");
 				setStage("challenge");
@@ -138,22 +170,23 @@ export function Access({ t, action }: { t: Text; action: string }) {
 						/>
 					</label>
 				)}
-				{["verify", "reset", "challenge"].includes(stage) && (
-					<label>
-						{t(stage === "reset" ? "emailOtp" : "code")}
-						<input
-							type="text"
-							name="code"
-							placeholder="000000"
-							required
-							inputMode="numeric"
-							pattern="[0-9]{6,12}"
-							dir="ltr"
-							autoComplete="one-time-code"
-							maxLength={12}
-						/>
-					</label>
-				)}
+				{!(challenge && factor && !setup) &&
+					["verify", "reset", "challenge"].includes(stage) && (
+						<label>
+							{t(stage === "reset" ? "emailOtp" : "code")}
+							<input
+								type="text"
+								name="code"
+								placeholder="000000"
+								required
+								inputMode="numeric"
+								pattern="[0-9]{6,12}"
+								dir="ltr"
+								autoComplete="one-time-code"
+								maxLength={12}
+							/>
+						</label>
+					)}
 				{stage === "reset" && (
 					<label>
 						{t("resetTotp")}
@@ -199,18 +232,30 @@ export function Access({ t, action }: { t: Text; action: string }) {
 						{newPassword && <small>{t("requirements")}</small>}
 					</div>
 				)}
-				<button className="btn" type="submit" disabled={busy}>
-					{t(
-						busy
-							? "working"
-							: stage === "recover"
-								? "sendCode"
-								: challenge
-									? "login"
-									: stage,
-					)}
-					{!busy && <Icon name="arrow" />}
-				</button>
+				{!(challenge && factor && !setup) && (
+					<button className="btn" type="submit" disabled={busy}>
+						{t(
+							busy
+								? "working"
+								: stage === "recover"
+									? "sendCode"
+									: challenge
+										? "login"
+										: stage,
+						)}
+						{!busy && <Icon name="arrow" />}
+					</button>
+				)}
+				{factor && (
+					<button
+						type="submit"
+						id="cancelEnrollment"
+						formNoValidate
+						disabled={busy}
+					>
+						{t("cancelSetup")}
+					</button>
+				)}
 				{stage === "verify" && (
 					<button type="submit" id="resend" formNoValidate disabled={busy}>
 						{t("resend")}

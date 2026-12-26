@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { freezePlan, TESTNET } from "../../../packages/domain/src/plan";
 import {
 	bounded,
@@ -41,6 +41,16 @@ export function Approval({
 		);
 		return () => clearTimeout(expiry);
 	}, [ready]);
+	const active = useRef(false);
+	const [until, setUntil] = useState(v.pending_end ?? 0);
+	const [now, setNow] = useState(0);
+	useEffect(() => {
+		if (!until) return;
+		const tick = () => setNow(Math.floor(Date.now() / 1000));
+		tick();
+		const timer = setInterval(tick, 1000);
+		return () => clearInterval(timer);
+	}, [until]);
 	const [busy, setBusy] = useState(false);
 	const [notice, setNotice] = useState("");
 	const [pending, setPending] = useState(v.pending_hash || "");
@@ -92,11 +102,13 @@ export function Approval({
 				"staleQuote",
 			];
 			throw new WalletError(
-				res.status === 429
-					? "limited"
-					: known.includes(problem?.reason)
-						? problem.reason
-						: "approvalError",
+				res.status === 401
+					? "sessionExpired"
+					: res.status === 429
+						? "limited"
+						: known.includes(problem?.reason)
+							? problem.reason
+							: "approvalError",
 			);
 		}
 		return res.json();
@@ -145,7 +157,8 @@ export function Approval({
 		return true;
 	}
 	async function run(action: string) {
-		if (busy || !v.owner_key) return;
+		if (busy || active.current || !v.owner_key) return;
+		active.current = true;
 		setBusy(true);
 		setNotice("");
 		try {
@@ -162,6 +175,7 @@ export function Approval({
 					return;
 				}
 				await validate(p);
+				setUntil(p.end);
 				setReady(p);
 				return;
 			}
@@ -202,6 +216,7 @@ export function Approval({
 				const p = await post(action, pending);
 				if (settle(p)) return;
 				if (p.state === "held" && p.hash === pending) {
+					setUntil(p.end);
 					setHeld(p);
 					setRetry("");
 					setNotice("localOnly");
@@ -285,12 +300,31 @@ export function Approval({
 			}
 			setNotice(e instanceof WalletError ? e.message : "approvalError");
 		} finally {
+			active.current = false;
 			setBusy(false);
 		}
 	}
 	return (
 		<section aria-busy={busy}>
 			<h2>{t("simulateCommit")} · Stellar Testnet</h2>
+			{(pending || ready) && until > 0 && now > 0 && (
+				<p>
+					{t("expiresAt")} <bdi dir="ltr">{Math.max(0, until - now)} s</bdi>
+				</p>
+			)}
+			{pending && pending === v.pending_hash && !held && !notice && (
+				<p>
+					{t(
+						v.pending_state === "pending"
+							? "releaseUnsigned"
+							: v.pending_state === "dispatched"
+								? "ledgerPending"
+								: v.pending_state === "blocked"
+									? "blockedSignature"
+									: "unresolved",
+					)}
+				</p>
+			)}
 			{!pending && !busy && !notice && <p>{t("unsigned")}</p>}
 			<p>{t("dryRun")}</p>
 			{quote && (
@@ -333,7 +367,11 @@ export function Approval({
 							<br />
 						</>
 					)}
-					{!held && !notice && !busy && t("unresolved")}{" "}
+					{pending !== v.pending_hash &&
+						!held &&
+						!notice &&
+						!busy &&
+						t("unresolved")}{" "}
 					<bdi dir="ltr" style={{ overflowWrap: "anywhere" }}>
 						{pending}
 					</bdi>
@@ -374,6 +412,9 @@ export function Approval({
 				)}
 			</div>
 			<output>{notice && t(notice)}</output>
+			{(notice === "sessionExpired" || notice === "approvalMfa") && (
+				<a href="/sign-in">{t("login")}</a>
+			)}
 		</section>
 	);
 }

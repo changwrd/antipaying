@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { load, type Data } from "../../lib/server";
+import { cookieName, load, type Data } from "../../lib/server";
 import { Denied } from "../../../../packages/db/src/service";
 import { Screen } from "../../lib/screen";
 export default async function Page({
@@ -37,6 +37,7 @@ export default async function Page({
 			data = await load(path, query);
 		} catch (e) {
 			status = e instanceof Denied ? e.status : 503;
+			if (status === 401 && !(await cookies()).has(cookieName)) status = 403;
 		}
 	}
 	return (

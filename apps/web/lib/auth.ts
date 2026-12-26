@@ -7,6 +7,7 @@ export const account = z.object({
 		"verify",
 		"login",
 		"enroll",
+		"cancelEnrollment",
 		"recover",
 		"reset",
 		"resend",
@@ -35,6 +36,13 @@ export interface IdentityProvider {
 	authenticate(input: Input): Promise<Result>;
 }
 export class SupabaseProvider implements IdentityProvider {
+	constructor(
+		private readonly protect: (
+			id: string,
+			email: string,
+			change: () => Promise<void>,
+		) => Promise<void>,
+	) {}
 	async authenticate({
 		action,
 		email,
@@ -54,7 +62,10 @@ export class SupabaseProvider implements IdentityProvider {
 		const { auth } = createClient(url, key, {
 			global: {
 				fetch: async (input, init) => {
-					const response = await fetch(input, init);
+					const response = await fetch(input, {
+						...init,
+						signal: AbortSignal.timeout(15000),
+					});
 					if (
 						response.status >= 500 &&
 						response.headers.get("content-type")?.includes("application/json")
@@ -210,17 +221,14 @@ export class SupabaseProvider implements IdentityProvider {
 					throw new Denied(401);
 				}
 			}
-			stage = "update";
-			const updated = await auth.updateUser({ password });
-			requireRecovery(updated.error);
-			if (updated.data.user?.id !== user.id) throw new Denied(503);
-			// Always let the route revoke local sessions after a successful password change.
-			try {
-				if ((await auth.signOut({ scope: "global" })).error)
-					console.error("auth.reset_logout_failed");
-			} catch {
-				console.error("auth.reset_logout_failed");
-			}
+			await this.protect(user.id, email, async () => {
+				stage = "update";
+				const updated = await auth.updateUser({ password });
+				requireRecovery(updated.error);
+				if (updated.data.user?.id !== user.id) throw new Denied(503);
+				stage = "logout";
+				requireRecovery((await auth.signOut({ scope: "global" })).error);
+			});
 			return { message: "changed", recovered: user.id };
 		}
 		if (action === "verify") {
@@ -236,12 +244,34 @@ export class SupabaseProvider implements IdentityProvider {
 		}
 		const { data, error } = await auth.signInWithPassword({ email, password });
 		check(error);
-		if (!data.user?.email_confirmed_at || !data.user.email)
+		if (
+			!data.user?.email_confirmed_at ||
+			data.user.email?.toLowerCase() !== email
+		)
 			throw new Denied(401);
 		const factors = await auth.mfa.listFactors();
 		check(factors.error);
 		const verified = factors.data?.totp.find((f) => f.status === "verified");
+		if (!factors.data) throw new Denied(503);
+		const unfinished = factors.data.all.filter(
+			(f) => f.factor_type === "totp" && f.status === "unverified",
+		);
+		if (!verified && factors.data.all.some((f) => f.status === "verified"))
+			throw new Denied(403);
+		if (action === "cancelEnrollment") {
+			if (verified || !factor || !unfinished.some((f) => f.id === factor))
+				throw new Denied(403);
+			check((await auth.mfa.unenroll({ factorId: factor })).error);
+			check((await auth.signOut({ scope: "local" })).error);
+			return { message: "cancelled" };
+		}
+		if (factor && !unfinished.some((f) => f.id === factor))
+			throw new Denied(403);
 		if (action === "enroll" && !verified) {
+			if (unfinished[0]) {
+				await auth.signOut({ scope: "local" });
+				return { message: "unfinished", factor: unfinished[0].id };
+			}
 			const result = await auth.mfa.enroll({
 				factorType: "totp",
 				issuer: "Antipaying",

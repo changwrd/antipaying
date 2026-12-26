@@ -25,6 +25,16 @@ const rows = {
 		"Check the selected organization and whether this email already belongs to a team member.|请检查所选组织以及此邮箱是否已属于团队成员。|Comprueba la organización seleccionada y si el correo ya pertenece al equipo.|تحقق من المؤسسة المختارة وما إذا كان البريد يخص عضوًا في الفريق بالفعل.|Vérifiez l’organisation choisie et si cette adresse appartient déjà à un membre.|בדקו את הארגון שנבחר ואם הכתובת כבר שייכת לחבר צוות.|Organisation prüfen und nachsehen, ob diese Adresse bereits zum Team gehört.|선택한 조직과 해당 이메일이 이미 팀에 등록되어 있는지 확인하세요.|選択した組織と、このメールアドレスがすでにメンバーに登録されていないか確認してください。",
 	...scanMessages,
 	...reportMessages,
+	sessionExpired:
+		"Session expired. Sign in again.|会话已过期，请重新登录。|La sesión caducó. Vuelve a entrar.|انتهت الجلسة. سجّل الدخول مجددًا.|Session expirée. Reconnectez-vous.|תוקף ההפעלה פג. יש להתחבר מחדש.|Sitzung abgelaufen. Erneut anmelden.|세션이 만료됐습니다. 다시 로그인하세요.|セッションが切れました。再度ログインしてください。",
+	unfinishedSetup:
+		"Cancel the unfinished setup, then enroll again.|取消未完成的设置，然后重新注册。|Cancela la configuración pendiente y vuelve a configurar.|ألغِ الإعداد غير المكتمل ثم أعد التسجيل.|Annulez la configuration en attente, puis recommencez.|יש לבטל את ההגדרה שלא הושלמה ולהירשם מחדש.|Offene Einrichtung abbrechen und erneut starten.|미완료 설정을 취소한 후 다시 등록하세요.|未完了の設定をキャンセルし、再登録してください。",
+	cancelSetup:
+		"Cancel authenticator setup|取消验证器设置|Cancelar configuración del autenticador|إلغاء إعداد تطبيق المصادقة|Annuler la configuration de l’authentificateur|ביטול הגדרת המאמת|Authentifikator-Einrichtung abbrechen|인증 앱 설정 취소|認証アプリの設定をキャンセル",
+	releaseUnsigned:
+		"Unsigned reservation. Check to release it.|未签名的预留。检查以释放。|Reserva sin firmar. Comprueba para liberarla.|حجز غير موقّع. تحقّق لتحريره.|Réservation non signée. Vérifiez pour la libérer.|הזמנה ללא חתימה. יש לבדוק כדי לשחרר.|Unsignierte Reservierung. Zum Freigeben prüfen.|서명되지 않은 예약입니다. 확인하여 해제하세요.|未署名の予約です。確認して解除してください。",
+	blockedSignature:
+		"Signature revoked locally. Check the ledger before retrying.|本地签名已撤销。请先检查账本。|Firma revocada localmente. Comprueba el registro antes de reintentar.|أُلغي التوقيع محليًا. تحقّق من السجل قبل إعادة المحاولة.|Signature révoquée localement. Vérifiez le registre avant de réessayer.|החתימה בוטלה מקומית. יש לבדוק את הרשומה לפני ניסיון חוזר.|Signatur lokal gesperrt. Vor erneutem Versuch Ledger prüfen.|로컬 서명이 취소됐습니다. 재시도 전 원장을 확인하세요.|署名はローカルで無効です。再試行前に台帳を確認してください。",
 	estimatedFee:
 		"Estimated fee|预计费用|Comisión estimada|الرسوم المقدّرة|Frais estimés|עמלה משוערת|Geschätzte Gebühr|예상 수수료|推定手数料",
 	feeConsent:

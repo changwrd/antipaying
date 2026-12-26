@@ -92,6 +92,14 @@ test("production SSR locales, RTL, unauthenticated routes and template", async (
 	}
 	assert.match(await (await fetch(`${origin}/team`)).text(), /Access denied/);
 	assert.match(
+		await (
+			await fetch(`${origin}/team`, {
+				headers: { cookie: "__Host-ap=expired-test-session" },
+			})
+		).text(),
+		/Session expired/,
+	);
+	assert.match(
 		await (await fetch(`${origin}/api/template`)).text(),
 		/^obligation_id,destination,amount/,
 	);

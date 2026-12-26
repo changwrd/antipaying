@@ -548,6 +548,7 @@ test("commit XDR binds digest, network, source authorization and single invocati
 			ext: xdr.AccountEntryExt.v0(),
 		}),
 	);
+	let failedEnvelope = "";
 	let minimum = "1500";
 	let recovery = false,
 		empty = false,
@@ -560,7 +561,9 @@ test("commit XDR binds digest, network, source authorization and single invocati
 			return answer({ passphrase: Networks.TESTNET });
 		if (method === "getTransaction")
 			return answer({
-				status: "NOT_FOUND",
+				status: failedEnvelope ? "FAILED" : "NOT_FOUND",
+				envelopeXdr: failedEnvelope,
+				ledger: 99,
 				txHash: params.hash,
 				latestLedger: 100,
 				oldestLedger: 80,
@@ -651,6 +654,13 @@ test("commit XDR binds digest, network, source authorization and single invocati
 		await expiredWithoutReceipt(plan, "0".repeat(64), simulation.hash, 1001),
 		false,
 	); // close time equals expiry
+	failedEnvelope = simulation.envelope;
+	const failed = () => confirm(plan, digest, "0".repeat(64), simulation.hash);
+	empty = false;
+	assert.equal((await failed()).state, "unknown");
+	empty = true;
+	assert.equal((await failed()).state, "failed");
+	failedEnvelope = "";
 	const valid = build([auth]);
 	const checked = await inspect(plan, digest, valid.toXdr());
 	valid.sign(key);

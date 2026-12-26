@@ -156,8 +156,21 @@ export async function confirm(
 	id: string,
 ) {
 	const tx = await transaction(id);
+	if (tx.status === "FAILED" && tx.ledger) {
+		await deployed(plan, wasm);
+		const source = await accountInfo(plan.owner);
+		ensure(source.exists);
+		if (
+			await emptyReceipt(
+				plan,
+				source.sequence,
+				Math.max(source.latestLedger, tx.ledger),
+			)
+		)
+			return { state: "failed" } as const;
+	}
 	if (tx.status !== "SUCCESS" || !tx.ledger)
-		return { state: tx.status === "FAILED" ? "failed" : "unknown" } as const;
+		return { state: "unknown" } as const;
 	const result = z
 		.object({
 			status: z.literal("SUCCESS"),
