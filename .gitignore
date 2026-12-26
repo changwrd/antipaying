@@ -41,3 +41,7 @@ next-env.d.ts
 
 contracts/commitments/target/
 contracts/commitments/test_snapshots/
+
+*.apbak
+*.dpapi
+*.escrow

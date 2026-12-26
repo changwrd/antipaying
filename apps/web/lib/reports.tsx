@@ -26,6 +26,8 @@ async function request(action: string, fields: Record<string, string>) {
 		body,
 		cache: "no-store",
 	});
+	if (r.status === 409 && (await r.json()).reason === "historicalEvidence")
+		throw Error("historicalEvidence");
 	if (!r.ok)
 		throw Error(
 			r.status === 401 || r.status === 403
@@ -114,6 +116,7 @@ function Document({
 				<strong>Stellar Testnet · v{h.version}</strong>
 			</div>
 			<h2>{b.scope === "private" ? b.campaign : t("redacted")}</h2>
+			<small>{t("storedEvidence")}</small>
 			<strong>
 				{t(h.status === "final" ? "scanFinal" : "scanProvisional")} ·{" "}
 				{t("coverage")}{" "}
@@ -322,7 +325,12 @@ export function Reports({
 				share(`${originForReports()}/verify#${out.token}.${doc.hash}`);
 			router.refresh();
 		} catch (e) {
-			fail(e instanceof Error && e.message === "denied" ? "denied" : "error");
+			fail(
+				e instanceof Error &&
+					["denied", "historicalEvidence"].includes(e.message)
+					? e.message
+					: "error",
+			);
 		} finally {
 			wait(false);
 		}

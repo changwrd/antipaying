@@ -328,3 +328,56 @@ test("RPC rejection remains locked and mismatched responses are uncertain", asyn
 	});
 	assert.equal(calls.filter((c) => c === "sendTransaction").length, 2);
 });
+import {
+	epoch,
+	HistoricalEvidence,
+	requireEpoch,
+} from "../packages/stellar/src/epoch.js";
+test("matching passphrase cannot override a rolled-back head, lost history, changed block or bad header", async (t) => {
+	let height = epoch.sequence - 1,
+		oldest = 1,
+		status = 200,
+		observed = hash;
+	t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+		if (url === endpoint) {
+			const method = JSON.parse(String(init.body)).method;
+			if (method === "getNetwork")
+				return answer({ passphrase: Networks.TESTNET });
+			assert.equal(method, "getLatestLedger");
+			return answer({
+				sequence: height,
+				protocolVersion: 24,
+				id: hash,
+				closeTime: String(Math.floor(Date.now() / 1000)),
+			});
+		}
+		if (url === "https://horizon-testnet.stellar.org/")
+			return Response.json({
+				network_passphrase: Networks.TESTNET,
+				history_latest_ledger: height,
+				history_elder_ledger: oldest,
+			});
+		assert.equal(
+			url,
+			`https://horizon-testnet.stellar.org/ledgers/${epoch.sequence}`,
+		);
+		return Response.json(
+			{ sequence: epoch.sequence, hash: observed, header_xdr: "bad" },
+			{ status },
+		);
+	});
+	const check = () => requireEpoch(epoch.contract);
+	await assert.rejects(check(), HistoricalEvidence);
+	height = epoch.sequence + 10;
+	oldest = epoch.sequence + 1;
+	await assert.rejects(check(), HistoricalEvidence);
+	oldest = 1;
+	status = 404;
+	await assert.rejects(check(), HistoricalEvidence);
+	status = 200;
+	await assert.rejects(check(), HistoricalEvidence);
+	observed = epoch.hash;
+	await assert.rejects(check(), HistoricalEvidence);
+	status = 503;
+	await assert.rejects(check(), { code: "unavailable" });
+});

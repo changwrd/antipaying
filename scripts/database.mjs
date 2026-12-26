@@ -4,6 +4,7 @@ import {
 	existsSync,
 	mkdirSync,
 	openSync,
+	closeSync,
 	readFileSync,
 	unlinkSync,
 	writeFileSync,
@@ -28,6 +29,9 @@ async function availablePort() {
 	});
 }
 const mode = process.argv[2];
+const drillFile = process.argv[3] === "--drill" ? process.argv[4] : undefined;
+if (process.argv.includes("--drill") && (!drillFile || mode !== "test"))
+	throw Error("Disposable drill requires a backup");
 if (!["dev", "test", "migrate"].includes(mode))
 	throw Error("Use dev, test or migrate");
 const token = () => randomBytes(32).toString("hex");
@@ -98,7 +102,26 @@ if (mode === "migrate") {
 	const exe = (name) =>
 		join(bin, name + (process.platform === "win32" ? ".exe" : ""));
 	const dir = resolve("private", test ? `test-${token().slice(0, 10)}` : "dev");
-	mkdirSync(dir, { recursive: true });
+	if (drillFile) {
+		mkdirSync(dir, { mode: 0o700 });
+		if (process.platform === "win32") {
+			const sid = execFileSync(
+				"powershell.exe",
+				[
+					"-NoProfile",
+					"-Command",
+					"[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value",
+				],
+				{ encoding: "utf8", windowsHide: true },
+			).trim();
+			if (!/^S-[0-9-]+$/.test(sid)) throw Error("User identity unavailable");
+			execFileSync(
+				"icacls.exe",
+				[dir, "/inheritance:r", "/grant:r", `*${sid}:(OI)(CI)F`],
+				{ windowsHide: true, stdio: "ignore" },
+			);
+		}
+	} else mkdirSync(dir, { recursive: true });
 	const data = join(dir, "data");
 	const port = test ? await availablePort() : 54821;
 	const config = join(dir, "credentials.json");
@@ -149,6 +172,7 @@ if (mode === "migrate") {
 			["-D", data, "-h", "127.0.0.1", "-p", String(port)],
 			{ windowsHide: true, detached: !test, stdio: ["ignore", log, log] },
 		);
+		closeSync(log);
 		proc.unref();
 	}
 	try {
@@ -175,7 +199,25 @@ if (mode === "migrate") {
 		await db.end();
 		db = await connect(admin);
 		await migrate(db);
-		if (!test) {
+		if (drillFile) {
+			try {
+				const { drill } = await import("./recovery.mjs");
+				await drill(db, drillFile);
+			} catch (e) {
+				console.error(
+					"Restore rejected",
+					e.code ?? e.name,
+					e.stack
+						?.split("\n")
+						.find((line) => line.includes("recovery.mjs:"))
+						?.trim()
+						.slice(-48) ?? "",
+				);
+				process.exitCode = 1;
+			} finally {
+				await db.end();
+			}
+		} else if (!test) {
 			const file = join(dir, "scan.env");
 			if (!existsSync(file)) {
 				const password = token();
@@ -187,8 +229,10 @@ if (mode === "migrate") {
 				);
 			}
 		}
-		await db.end();
-		if (test) {
+		if (!drillFile) await db.end();
+		if (drillFile) {
+			/* No application or test clients on the restored cluster. */
+		} else if (test) {
 			execFileSync(
 				process.execPath,
 				[
@@ -222,6 +266,18 @@ if (mode === "migrate") {
 					windowsHide: true,
 				});
 			else proc.kill();
+			if (drillFile && !existsSync(join(data, "postmaster.pid"))) {
+				const { realpathSync, rmSync } = await import("node:fs");
+				const { dirname, basename } = await import("node:path");
+				const actual = realpathSync(dir);
+				if (
+					dirname(actual) !== join(realpathSync("."), "private") ||
+					!/^test-[0-9a-f]{10}$/.test(basename(actual))
+				) {
+					console.error("Refused unexpected drill directory");
+					process.exitCode = 1;
+				} else rmSync(actual, { recursive: true, maxRetries: 5 });
+			}
 		}
 	}
 }

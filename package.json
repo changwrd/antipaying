@@ -11,6 +11,8 @@
   },
   "packageManager": "npm@10.9.2",
   "scripts": {
+    "backup": "node scripts/backup.mjs",
+    "drill": "tsc && node scripts/database.mjs test --drill",
     "verify": "node apps/verifier/run.mjs",
     "worker": "node --env-file=private/dev/scan.env apps/worker/run.mjs",
     "dev": "next dev apps/web --webpack -H localhost",
@@ -19,7 +21,7 @@
     "lint": "biome lint apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
     "format": "biome format --write apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
     "format:check": "biome format apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
-    "test": "tsc && node --test dist/tests/domain.test.js dist/tests/auth.test.js dist/tests/stellar.test.js dist/tests/payments.test.js && node scripts/vector.mjs",
+    "test": "tsc && node --test dist/tests/domain.test.js dist/tests/auth.test.js dist/tests/stellar.test.js dist/tests/payments.test.js tests/recovery.test.mjs && node scripts/vector.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "test:stellar": "tsc && node scripts/testnet.mjs",
     "test:db": "tsc && node scripts/database.mjs test",

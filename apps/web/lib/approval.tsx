@@ -87,6 +87,7 @@ export function Approval({
 				"approvalTrust",
 				"approvalLock",
 				"approvalSchedule",
+				"historicalEvidence",
 				"approvalRpc",
 				"staleQuote",
 			];

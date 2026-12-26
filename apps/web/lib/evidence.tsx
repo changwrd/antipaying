@@ -107,6 +107,7 @@ export function Evidence({
 			)}
 			{good && (
 				<p>
+					<small>{t("storedEvidence")}</small>
 					{t("lastScan")}{" "}
 					<bdi dir="ltr">
 						{new Date(good.finished).toISOString()} · #

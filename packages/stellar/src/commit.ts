@@ -19,6 +19,7 @@ import {
 	hex,
 	inspect,
 } from "./envelope.js";
+import { requireEpoch } from "./epoch.js";
 const digestPattern = z.string().regex(/^[a-f0-9]{64}$/);
 type Binding = Pick<Plan, "owner" | "contractId"> & {
 	networkPassphrase: string;
@@ -74,6 +75,7 @@ async function data(plan: Binding, key: xdr.ScVal) {
 	return entry.val;
 }
 export async function deployed(plan: Binding, wasm: string) {
+	await requireEpoch(plan.contractId);
 	const v = await data(plan, xdr.ScVal.scvLedgerKeyContractInstance());
 	ensure(v.type === "scvContractInstance");
 	const { executable, storage } = v.value;

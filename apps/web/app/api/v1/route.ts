@@ -22,6 +22,10 @@ import {
 import { pack } from "../../../../../packages/stellar/src/report";
 import { Denied, secret, hash } from "../../../../../packages/db/src/service";
 import { ValidationError } from "../../../../../packages/domain/src/index";
+import {
+	HistoricalEvidence,
+	requireEpoch,
+} from "../../../../../packages/stellar/src/epoch";
 const json = (value: unknown, status = 200) =>
 	NextResponse.json(value, {
 		status,
@@ -171,6 +175,13 @@ async function handle(req: NextRequest) {
 					(role !== "owner" || !w.session.fresh || !w.session.mfa))
 			)
 				throw new Denied(403);
+			if (name === "report.share") {
+				const [record] = await q<{ contract: string }>(
+					sql`select f.contract from snapshots s join frozen f using(org,campaign) where s.id=${uuid.parse(raw.snapshot)}`,
+				);
+				if (!record) throw new Denied(404);
+				await requireEpoch(record.contract);
+			}
 			return json(await reportAction(q, uuid.parse(raw.snapshot), name));
 		});
 	}
@@ -311,6 +322,8 @@ export async function POST(req: NextRequest) {
 	try {
 		return await handle(req);
 	} catch (e) {
+		if (e instanceof HistoricalEvidence)
+			return json({ status: 409, reason: "historicalEvidence" }, 409);
 		if (e instanceof ApprovalDenied)
 			return json({ status: e.status, reason: e.reason }, e.status);
 		if (e instanceof TestnetError)

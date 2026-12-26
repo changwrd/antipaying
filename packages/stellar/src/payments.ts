@@ -12,6 +12,7 @@ import { latestLedger, read, TestnetError } from "./index.js";
 import { hex, inspect, checkHistoricalCall } from "./envelope.js";
 import { verifyReceipt } from "./commit.js";
 
+import { HistoricalEvidence } from "./epoch.js";
 const host = "https://horizon-testnet.stellar.org";
 const digest = z.string().regex(/^[a-f0-9]{64}$/),
 	uint = z.int().positive(),
@@ -85,6 +86,11 @@ async function get(path: string) {
 	});
 	if (!response.ok) {
 		await response.body?.cancel();
+		if (
+			(response.status === 404 || response.status === 410) &&
+			(path.startsWith("/transactions/") || path.startsWith("/ledgers/"))
+		)
+			throw new HistoricalEvidence();
 		if (response.status === 429) throw new TestnetError("rate_limited");
 		if (response.status < 500 && response.status !== 408) throw new Gap();
 		throw new TestnetError("unavailable");
@@ -242,6 +248,11 @@ async function root() {
 export async function start(approval: Mark): Promise<Checkpoint> {
 	const tip = await latestLedger(),
 		info = await root();
+	if (
+		tip.sequence < approval.sequence ||
+		info.history_elder_ledger > approval.sequence
+	)
+		throw new HistoricalEvidence();
 	requireHistory(
 		Math.abs(Date.now() - Number(tip.closeTime) * 1000) < 120000 &&
 			Math.abs(tip.sequence - info.history_latest_ledger) <= 12 &&
@@ -251,9 +262,8 @@ export async function start(approval: Mark): Promise<Checkpoint> {
 		await get(`/ledgers/${approval.sequence}`),
 		approval.sequence,
 	);
-	requireHistory(
-		anchor.hash === approval.hash && anchor.closedAt === approval.closedAt,
-	);
+	if (anchor.hash !== approval.hash || anchor.closedAt !== approval.closedAt)
+		throw new HistoricalEvidence();
 	const sequence = Math.min(tip.sequence, info.history_latest_ledger);
 	requireHistory(sequence >= approval.sequence);
 	const target = mark(await get(`/ledgers/${sequence}`), sequence);
@@ -288,8 +298,8 @@ export async function scanPage(
 		requireHistory(page.length === count);
 		for (const item of page) {
 			const b = mark(item, through.sequence + 1, through);
-			if (b.sequence === target.sequence)
-				requireHistory(b.hash === target.hash);
+			if (b.sequence === target.sequence && b.hash !== target.hash)
+				throw new HistoricalEvidence();
 			if (b.closedAt > plan.deadline) {
 				next = b;
 				break;

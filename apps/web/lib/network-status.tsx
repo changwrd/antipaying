@@ -24,7 +24,14 @@ export function NetworkStatus({ t, org }: { t: Text; org: string }) {
 					setContract(
 						ok && /^C[A-Z2-7]{55}$/.test(data.contract) ? data.contract : null,
 					);
-				if (current) setState(ok ? "networkConnected" : "networkUnknown");
+				if (current)
+					setState(
+						data?.historical
+							? "historicalEvidence"
+							: ok
+								? "networkConnected"
+								: "networkUnknown",
+					);
 			} catch {
 				if (current) {
 					setContract(null);

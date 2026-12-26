@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { HistoricalEvidence } from "../../../../../../packages/stellar/src/epoch";
 import { verifiedContract } from "../../../../../../packages/stellar/src/commit";
 import { context, store } from "../../../../lib/server";
 import {
@@ -47,12 +48,21 @@ export async function GET(request: Request) {
 		});
 	}
 	const connected = await available();
+	let historical = false;
 	const contract =
 		connected && binding
-			? await verifiedContract(org, binding).catch(() => null)
+			? await verifiedContract(org, binding).catch((e) => {
+					historical = e instanceof HistoricalEvidence;
+					return null;
+				})
 			: null;
-	return Response.json(selected ? { connected, contract } : { connected }, {
-		status: connected ? 200 : 503,
-		headers: { "Cache-Control": "private, no-store" },
-	});
+	return Response.json(
+		selected
+			? { connected, contract, ...(historical ? { historical } : {}) }
+			: { connected },
+		{
+			status: connected ? 200 : 503,
+			headers: { "Cache-Control": "private, no-store" },
+		},
+	);
 }

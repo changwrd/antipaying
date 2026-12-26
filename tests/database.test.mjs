@@ -627,6 +627,20 @@ test("reviewer scan leases survive restart, isolate evidence and reject stale or
 	const replay = async (b) =>
 		verify(JSON.stringify(await pack(b)), undefined, undefined, trust, fixture);
 	assert.equal((await replay(body)).status, "scanProvisional");
+	const { HistoricalEvidence } = await import(
+		"../dist/packages/stellar/src/epoch.js"
+	);
+	for (const stage of ["verifyPublicCall", "scanPage"]) {
+		const lost = await verify(text, undefined, undefined, trust, {
+			...fixture,
+			[stage]: async () => {
+				throw new HistoricalEvidence();
+			},
+		});
+		assert.equal(lost.status, "historicalEvidence");
+		assert.equal(lost.integrity, true);
+		assert.equal(lost.complete, false);
+	}
 	assert.equal((await replay(publicBody)).status, "insufficient");
 	for (const change of [
 		(b) => {

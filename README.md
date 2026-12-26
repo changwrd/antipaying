@@ -118,3 +118,7 @@ Run `npm.cmd run build` before using the standalone verifier. See [audit reports
 ```sh
 npm run verify -- report.json testnet CONTRACT_ID OWNER_ADDRESS WASM_SHA256 EXPECTED_REPORT_SHA256
 ```
+
+## Local recovery and Testnet history
+
+Use `npm.cmd run backup` and then `npm.cmd run drill -- private/backups/<uuid>.apbak` with the generated filename. See [recovery procedures](docs/recovery.md) for Windows key escrow, restore boundaries and Testnet history warnings. The drill has no live restore target.

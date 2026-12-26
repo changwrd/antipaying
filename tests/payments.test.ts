@@ -194,3 +194,25 @@ test("empty provisional range and all nine scan locales", async (t) => {
 	for (const line of Object.values(scanMessages))
 		assert.equal(line.split("|").filter(Boolean).length, 9);
 });
+import {
+	epoch,
+	HistoricalEvidence,
+	checkAnchor,
+} from "../packages/stellar/src/epoch.js";
+test("Testnet reset, missing history and reused ledger heights fail closed", () => {
+	const anchor = { sequence: epoch.sequence, hash: epoch.hash };
+	assert.doesNotThrow(() => checkAnchor(epoch.sequence + 10, anchor));
+	assert.throws(
+		() => checkAnchor(epoch.sequence - 1, anchor),
+		HistoricalEvidence,
+	);
+	for (const bad of [
+		null,
+		{ ...anchor, hash: "0".repeat(64) },
+		{ ...anchor, sequence: epoch.sequence + 1 },
+	])
+		assert.throws(
+			() => checkAnchor(epoch.sequence + 10, bad),
+			HistoricalEvidence,
+		);
+});

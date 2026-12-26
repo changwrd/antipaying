@@ -9,6 +9,7 @@ import {
 } from "./payments.js";
 import { TestnetError } from "./index.js";
 import { equal, Insufficient, readBundle, type Bundle } from "./report.js";
+import { HistoricalEvidence } from "./epoch.js";
 export const pins = {
 	network: TESTNET,
 	owner: testnetPolicy.owner as string,
@@ -16,6 +17,7 @@ export const pins = {
 	wasm: "9daa3caba0e2fcf8c487f99820b1a321a6c21661ba558e673ab976b9b32e5284",
 };
 export type Outcome =
+	| "historicalEvidence"
 	| "verifiedReport"
 	| "scanProvisional"
 	| "invalidReport"
@@ -88,6 +90,7 @@ export async function verify(
 		}
 		return finish("insufficient");
 	} catch (e) {
+		if (e instanceof HistoricalEvidence) return finish("historicalEvidence");
 		if (e instanceof Gap || e instanceof Insufficient)
 			return finish("insufficient");
 		if (

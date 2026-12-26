@@ -14,6 +14,7 @@ import {
 	type Payment,
 } from "../../stellar/src/payments.js";
 import type { Query } from "./service.js";
+import { HistoricalEvidence, requireEpoch } from "../../stellar/src/epoch.js";
 type Job = {
 	id: string;
 	org: string;
@@ -55,6 +56,7 @@ export async function scanStep(pool: Pool, config: string) {
 				wasm,
 			);
 		} else {
+			await requireEpoch(plan.contractId);
 			const page = await scanPage(plan, progress);
 			progress = page.checkpoint;
 			observations = page.payments;
@@ -62,6 +64,7 @@ export async function scanStep(pool: Pool, config: string) {
 		}
 	} catch (error) {
 		if (
+			error instanceof HistoricalEvidence ||
 			error instanceof Gap ||
 			error instanceof ValidationError ||
 			error instanceof ZodError
