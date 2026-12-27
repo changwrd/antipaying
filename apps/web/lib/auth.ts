@@ -1,7 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import { Denied } from "../../../packages/db/src/service.js";
+import { locales, defaultLocale } from "../../../packages/i18n/src/locales.js";
 import { z } from "zod";
+const preferredLocale = z.enum(locales);
 export const account = z.object({
+	locale: preferredLocale.catch(defaultLocale).optional(),
 	action: z.enum([
 		"register",
 		"verify",
@@ -45,6 +48,7 @@ export class SupabaseProvider implements IdentityProvider {
 	) {}
 	async authenticate({
 		action,
+		locale,
 		email,
 		password = "",
 		code = "",
@@ -102,7 +106,11 @@ export class SupabaseProvider implements IdentityProvider {
 		if (action === "register" || action === "resend" || action === "recover") {
 			const { error } =
 				action === "register"
-					? await auth.signUp({ email, password })
+					? await auth.signUp({
+							email,
+							password,
+							options: { data: { locale: locale ?? defaultLocale } },
+						})
 					: action === "resend"
 						? await auth.resend({ email, type: "signup" })
 						: await auth.resetPasswordForEmail(email);
@@ -294,6 +302,24 @@ export class SupabaseProvider implements IdentityProvider {
 			check((await auth.mfa.challengeAndVerify({ factorId, code })).error);
 			const level = await auth.mfa.getAuthenticatorAssuranceLevel();
 			if (level.data?.currentLevel !== "aal2") throw new Denied(401);
+		}
+		// Only a fully authenticated provider session can change the email preference.
+		// Do not let a metadata outage lock users out or persist provider tokens.
+		if (
+			action === "login" &&
+			locale &&
+			data.user.user_metadata?.locale !== locale
+		) {
+			try {
+				const updated = await auth.updateUser({ data: { locale } });
+				if (
+					updated.error ||
+					updated.data.user?.user_metadata?.locale !== locale
+				)
+					console.warn("auth.locale_sync_failed");
+			} catch {
+				console.warn("auth.locale_sync_failed");
+			}
 		}
 		await auth.signOut({ scope: "local" });
 		return {

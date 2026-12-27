@@ -88,7 +88,13 @@ async function handle(req: NextRequest) {
 		return go("sign-in");
 	}
 	if (account.shape.action.safeParse(action).success) {
-		const input = account.parse(raw);
+		const input = account.parse({
+			...raw,
+			locale:
+				action === "register" || action === "login"
+					? jar.get("language")?.value
+					: undefined,
+		});
 		const source =
 			process.env.TRUST_PROXY === "1" ? req.headers.get("x-real-ip") : "local";
 		await db.throttle(`source:${source}`, 100);

@@ -1,0 +1,24 @@
+{{$l := "en"}}{{$d := "ltr"}}{{$t := "Confirm your email"}}{{$b := "Enter this code in Antipaying to confirm your email address."}}{{$w := "Never share this code. If you didn’t request it, ignore this email."}}
+{{with .Data}}{{$s := printf "%v" .locale}}
+{{if eq $s "ar"}}{{$l = "ar"}}{{$d = "rtl"}}{{$t = "تأكيد بريدك الإلكتروني"}}{{$b = "أدخل هذا الرمز في Antipaying لتأكيد عنوان بريدك الإلكتروني."}}{{$w = "لا تشارك هذا الرمز مع أحد. إذا لم تطلبه، فتجاهل هذه الرسالة."}}{{end}}
+{{if eq $s "de"}}{{$l = "de"}}{{$t = "E-Mail-Adresse bestätigen"}}{{$b = "Geben Sie diesen Code in Antipaying ein, um Ihre E-Mail-Adresse zu bestätigen."}}{{$w = "Geben Sie den Code niemals weiter. Ignorieren Sie diese E-Mail, falls Sie ihn nicht angefordert haben."}}{{end}}
+{{if eq $s "es"}}{{$l = "es"}}{{$t = "Confirma tu correo electrónico"}}{{$b = "Introduce este código en Antipaying para confirmar tu dirección de correo."}}{{$w = "Nunca compartas este código. Si no lo solicitaste, ignora este mensaje."}}{{end}}
+{{if eq $s "fr"}}{{$l = "fr"}}{{$t = "Confirmez votre adresse e-mail"}}{{$b = "Saisissez ce code dans Antipaying pour confirmer votre adresse e-mail."}}{{$w = "Ne partagez jamais ce code. Si vous ne l’avez pas demandé, ignorez cet e-mail."}}{{end}}
+{{if eq $s "he"}}{{$l = "he"}}{{$d = "rtl"}}{{$t = "אימות כתובת הדוא״ל"}}{{$b = "יש להזין את הקוד הזה ב־Antipaying כדי לאמת את כתובת הדוא״ל."}}{{$w = "אין לשתף את הקוד עם אף אחד. אם לא ביקשת את הקוד, אפשר להתעלם מההודעה."}}{{end}}
+{{if eq $s "ja"}}{{$l = "ja"}}{{$t = "メールアドレスの確認"}}{{$b = "Antipaying にこのコードを入力して、メールアドレスを確認してください。"}}{{$w = "コードは誰にも教えないでください。心当たりのない場合は、このメールを無視してください。"}}{{end}}
+{{if eq $s "ko"}}{{$l = "ko"}}{{$t = "이메일 주소 확인"}}{{$b = "Antipaying에 이 코드를 입력하여 이메일 주소를 확인하세요."}}{{$w = "이 코드를 누구와도 공유하지 마세요. 직접 요청하지 않았다면 이 이메일을 무시하세요."}}{{end}}
+{{if eq $s "zh-CN"}}{{$l = "zh-CN"}}{{$t = "确认电子邮箱"}}{{$b = "在 Antipaying 中输入此验证码以确认你的电子邮箱地址。"}}{{$w = "请勿向任何人透露此验证码。如果并非你本人申请，请忽略此邮件。"}}{{end}}
+{{end}}<!doctype html>
+<html lang="{{$l}}" dir="{{$d}}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{$t}}</title></head>
+<body style="margin:0;background:#F7F9FA;color:#122C40;font-family:Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border:1px solid #DBE5E8">
+<tr><td dir="ltr" style="padding:20px 24px;background:#122C40;border-bottom:4px solid #63D4BB;color:#FFFFFF;font-size:21px;font-weight:bold">Antipaying</td></tr>
+<tr><td style="padding:28px 24px;line-height:1.55;font-size:16px">
+<h1 style="font: bold 26px/1.25 Georgia,serif;margin:0 0 16px">{{$t}}</h1>
+<p style="margin:0">{{$b}}</p>
+<p dir="ltr" style="margin:22px 0;padding:16px 4px;background:#E8F5F1;color:#086D68;text-align:center;font:bold 24px/1.3 monospace;letter-spacing:2px;overflow-wrap:anywhere">{{ .Token }}</p>
+<p style="margin:0;color:#526473;font-size:15px">{{$w}}</p>
+</td></tr></table></td></tr></table>
+</body></html>

@@ -347,3 +347,76 @@ test("global logout failure after a password write cannot report recovery succes
 	])
 		assert.ok(!log.includes(value));
 });
+
+test("all signup locales use metadata, invalid or missing preferences use English, recovery cannot override it", async (t) => {
+	const calls: { path: string; body: { data?: unknown; locale?: string } }[] =
+		[];
+	t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+		calls.push({
+			path: new URL(url).pathname,
+			body: JSON.parse(String(init.body)),
+		});
+		return Response.json({});
+	});
+	for (const locale of [
+		"en",
+		"zh-CN",
+		"es",
+		"ar",
+		"fr",
+		"he",
+		"de",
+		"ko",
+		"ja",
+		"unsupported",
+		undefined,
+	]) {
+		await provider.authenticate(
+			account.parse({ ...input, action: "register", locale }),
+		);
+		assert.deepEqual(calls.at(-1)?.body.data, {
+			locale: locale && locale !== "unsupported" ? locale : "en",
+		});
+	}
+	await provider.authenticate({ ...input, action: "recover", locale: "ar" });
+	assert.ok(calls.at(-1)?.path.endsWith("/recover"));
+	assert.equal(calls.at(-1)?.body.data, undefined);
+	assert.equal(calls.at(-1)?.body.locale, undefined);
+});
+test("metadata sync requires completed login, skips unchanged or absent selection and survives provider errors", async (t) => {
+	const writes: unknown[] = [];
+	let mfa = true;
+	t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+		const current = {
+			...user,
+			user_metadata: { locale: "fr" },
+			factors: mfa
+				? [{ id: "test-id", factor_type: "totp", status: "verified" }]
+				: [],
+		};
+		if (init.method === "PUT") {
+			writes.push(JSON.parse(String(init.body)).data);
+			return writes.length === 1
+				? Response.json({ ...current, user_metadata: { locale: "he" } })
+				: Response.json({ message: "unavailable" }, { status: 400 });
+		}
+		return Response.json(
+			url.includes("/token") ? { ...session, user: current } : current,
+		);
+	});
+	const login = { ...input, action: "login" as const };
+	assert.equal(
+		(await provider.authenticate({ ...login, locale: "he" })).message,
+		"challenge",
+	);
+	mfa = false;
+	await provider.authenticate(login);
+	await provider.authenticate({ ...login, locale: "fr" });
+	assert.deepEqual(writes, []);
+	for (const locale of ["he", "de"] as const)
+		assert.equal(
+			(await provider.authenticate({ ...login, locale })).identity?.id,
+			user.id,
+		);
+	assert.deepEqual(writes, [{ locale: "he" }, { locale: "de" }]);
+});
