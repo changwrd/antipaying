@@ -264,27 +264,7 @@ export function Sample({
 			<progress value={pct} max={100} aria-label={t("coverage")} />
 		</div>
 	);
-	if (!demo)
-		return (
-			<Landing t={t}>
-				<section className="preview">
-					<div className="between">
-						<div className="titleGroup">
-							<Icon name="ledger" size={21} />
-							<h2>{t("previewTitle")}</h2>
-							{tag}
-						</div>
-						<a href="/demo">
-							{t("full")}
-							<Icon name="arrow" />
-						</a>
-					</div>
-					{summary}
-					{progress}
-					{ledger}
-				</section>
-			</Landing>
-		);
+	if (!demo) return <Landing t={t} />;
 	return (
 		<>
 			<a href="/" className="backLink">

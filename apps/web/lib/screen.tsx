@@ -1138,8 +1138,9 @@ export function Screen({
 						{!login && !data && (
 							<div className="menuLinks" id="navigation" data-open={menu}>
 								<a href="/#how">{t("how")}</a>
+								<a href="/#features">{t("hFeatures")}</a>
 								<a href="/#uses">{t("uses")}</a>
-								<a href="/demo">{t("navDemo")}</a>
+								{path && <a href="/demo">{t("navDemo")}</a>}
 								<a href="/verify">{t("reportCheck")}</a>
 								<a className="phoneOnly" href="/sign-in">
 									{t("login")}

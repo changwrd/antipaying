@@ -71,6 +71,59 @@ export function refinement(origin) {
 				}
 				if (!path) {
 					assert.equal(await page.locator("tbody tr").count(), 3);
+					const preview = page.locator(".hPreview");
+					assert.deepEqual(await preview.locator("dt").allTextContents(), [
+						"Budget",
+						"Sent",
+						"Credited",
+						"Outstanding",
+					]);
+					assert.deepEqual(await page.locator("#case dd").allTextContents(), [
+						"1,000 XLM",
+						"870 XLM",
+						"820 XLM",
+						"180 XLM",
+						"50 XLM",
+						"0 XLM",
+					]);
+					assert.equal(
+						await preview.locator("progress").getAttribute("value"),
+						"82",
+					);
+					await preview.locator("button").nth(1).click();
+					assert.match(await preview.locator("tbody p").innerText(), /120 XLM/);
+					await preview.locator("button").nth(1).click();
+					const discrepancy = page.locator("[aria-controls=details]");
+					await discrepancy.first().click();
+					await discrepancy.first().press("End");
+					assert.match(await page.locator("#details").innerText(), /G05/);
+					await discrepancy.last().press("ArrowLeft");
+					assert.match(await page.locator("#details").innerText(), /G04/);
+					const roles = page.locator("[aria-controls=memberRole]");
+					await roles.first().click();
+					await roles.first().press("ArrowRight");
+					assert.match(await page.locator("#memberRole").innerText(), /G03/);
+					await roles.last().click();
+					assert.match(
+						await page.locator("#memberRole").innerText(),
+						/820 XLM/,
+					);
+					assert.equal(
+						await page
+							.locator(
+								'#stellar a[href^="https://stellar.expert/explorer/testnet/"]',
+							)
+							.count(),
+						3,
+					);
+					assert.equal(
+						await page.locator(".intro .btn").first().getAttribute("href"),
+						"/demo/workspace",
+					);
+					assert.equal(
+						await page.locator(".intro .btn").last().getAttribute("href"),
+						"/verify",
+					);
 					const icon = await page
 						.locator('link[rel="icon"][href*="icon.svg"]')
 						.first()
