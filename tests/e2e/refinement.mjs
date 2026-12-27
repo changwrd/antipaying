@@ -1,3 +1,4 @@
+import { capturePage } from "./capture.mjs";
 import { audit } from "./accessibility.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
@@ -26,17 +27,14 @@ export function refinement(origin) {
 				});
 				assert.equal(response.status(), 200);
 				await audit(page, path, issues);
+				await capturePage(page, path.replace("/", "-") || "home");
 				for (const width of [1440, 1366, 1024, 768, 375, 320]) {
 					await page.setViewportSize({
 						width,
 						height: width < 400 ? 812 : 920,
 					});
 					await page.evaluate(() => document.fonts.ready);
-					if (width === 1440 || width === 375)
-						await page.screenshot({
-							path: `private/phase-2.2/${path || "home"}-${width}.png`,
-							fullPage: true,
-						});
+
 					const overflow = await page.evaluate(
 						() => document.documentElement.scrollWidth - innerWidth,
 					);

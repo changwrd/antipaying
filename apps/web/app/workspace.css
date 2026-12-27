@@ -82,11 +82,11 @@
 }
 .balances > div:first-child {
 	background: var(--ink);
-	color: white;
-	box-shadow: inset 0 4px var(--yellow);
+	color: var(--surface);
+	box-shadow: inset 0 4px var(--accent);
 }
 .balances > div:first-child small {
-	color: white;
+	color: var(--surface);
 }
 .balances bdi {
 	font-size: clamp(26px, 2.5vw, 40px);
@@ -96,7 +96,7 @@
 }
 .balances span {
 	font-size: 16px;
-	color: var(--yellow);
+	color: var(--accent);
 	letter-spacing: 0;
 }
 .balances strong {
@@ -138,7 +138,7 @@
 .firstPlan {
 	text-align: center;
 	padding: 38px 18px;
-	background: #fafafa;
+	background: var(--subtle);
 	border-radius: 8px;
 }
 .firstPlan h3 {
@@ -304,7 +304,7 @@
 .appHeader {
 	position: sticky;
 	top: 0;
-	background: white;
+	background: var(--surface);
 	z-index: 12;
 	font-size: 14px;
 }
@@ -339,7 +339,7 @@
 }
 .appHeader a:not(.brand) {
 	text-decoration: none;
-	color: #474d57;
+	color: var(--slate);
 	min-height: 46px;
 }
 .appHeader a[aria-current],
@@ -356,7 +356,7 @@
 	bottom: 0;
 	height: 3px;
 	inset-inline: 0;
-	background: var(--yellow);
+	background: var(--action);
 }
 .navTools {
 	justify-self: end;
@@ -381,18 +381,19 @@
 	text-overflow: ellipsis;
 }
 .navTools .avatar {
+	color: var(--surface);
 	border-radius: 50%;
-	background: var(--yellow);
+	background: var(--action);
 	width: 40px;
 	min-height: 40px;
 	justify-content: center;
 }
 .navTools .avatar:hover {
-	background: var(--gold);
+	background: var(--ink);
 }
 .navTools details > div,
 #mobileNav {
-	background: white;
+	background: var(--surface);
 	border: 1px solid var(--line);
 	color: var(--ink);
 	padding: 16px;
@@ -404,7 +405,7 @@
 	top: calc(100% + 8px);
 	width: 280px;
 	border-radius: 10px;
-	box-shadow: 0 8px 24px #181a2012;
+	box-shadow: 0 8px 24px #122c4012;
 	max-height: calc(100dvh - 80px);
 	overflow: auto;
 }
@@ -414,7 +415,7 @@
 }
 .navTools a:hover,
 .navTools .compact button:hover {
-	background: #f6f7f8;
+	background: var(--subtle);
 }
 .navTools .compact {
 	display: grid;
@@ -437,7 +438,7 @@
 	padding: 8px;
 }
 .navTools button:is(.mobileToggle, #mobileNav > button) {
-	background: white;
+	background: var(--surface);
 	padding: 0;
 	width: 44px;
 	place-items: center;
@@ -455,7 +456,7 @@
 	font-size: 15px;
 }
 #mobileNav::backdrop {
-	background: #181a2059;
+	background: #122c4059;
 }
 #mobileNav > button {
 	display: grid;
@@ -467,7 +468,7 @@
 	border-top: 1px solid var(--line);
 }
 #mobileNav a[aria-current] {
-	background: #fff8d8;
+	background: var(--highlight);
 }
 body:has(#mobileNav[open]) {
 	overflow: hidden;
@@ -525,7 +526,7 @@ body:has(#mobileNav[open]) {
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 6px;
-	color: #474d57;
+	color: var(--slate);
 	font-size: 13px;
 	margin-top: 6px;
 }
@@ -535,7 +536,7 @@ body:has(#mobileNav[open]) {
 	padding: 12px 0;
 	margin-bottom: 24px;
 	font-size: 14px;
-	color: #474d57;
+	color: var(--slate);
 }
 .walletBar > div {
 	display: flex;
@@ -556,7 +557,7 @@ body:has(#mobileNav[open]) {
 	gap: 6px;
 	font-size: 14px;
 	padding: 8px 12px;
-	background: white;
+	background: var(--surface);
 	border-color: var(--line);
 	overflow-wrap: anywhere;
 }
@@ -564,11 +565,12 @@ body:has(#mobileNav[open]) {
 	margin-inline-start: auto;
 }
 .walletBar .walletPrimary {
-	background: var(--yellow);
+	color: var(--surface);
+	background: var(--action);
 	border-color: transparent;
 }
 .walletBar button:hover {
-	border-color: #f0b90b;
+	border-color: var(--action);
 }
 .walletBar output {
 	display: block;
@@ -598,14 +600,14 @@ body:has(#mobileNav[open]) {
 .downloadChoices a {
 	text-decoration: underline;
 	text-underline-offset: 4px;
-	text-decoration-color: var(--accent, #f0b90b);
+	text-decoration-color: var(--action);
 }
 .recipientLine {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1.3fr) auto;
 	align-items: end;
 	gap: 10px;
-	border-top: 1px solid #eaecef;
+	border-top: 1px solid var(--line);
 	padding-block: 12px;
 }
 .recipientLine label,
@@ -620,17 +622,17 @@ body:has(#mobileNav[open]) {
 }
 .workShell .copyWallet,
 .workShell .recipientLine button {
-	background: white;
-	color: #474d57;
+	background: var(--surface);
+	color: var(--slate);
 	padding: 6px;
 	min-height: 32px;
 	min-width: 32px;
 	vertical-align: middle;
-	border: 1px solid #eaecef;
+	border: 1px solid var(--line);
 }
 .workShell .copyWallet:hover,
 .workShell .recipientLine button:hover {
-	border-color: #f0b90b;
+	border-color: var(--action);
 }
 .workShell .addRecipient {
 	justify-self: start;
@@ -641,11 +643,11 @@ body:has(#mobileNav[open]) {
 }
 .rowIssue {
 	grid-column: 1 / -1;
-	border-inline-start: 3px solid #f0b90b;
+	border-inline-start: 3px solid var(--action);
 	padding-inline-start: 8px;
 }
 .allocationSummary {
-	border-block: 1px solid #eaecef;
+	border-block: 1px solid var(--line);
 	padding-block: 14px;
 	font-variant-numeric: tabular-nums;
 }
@@ -672,7 +674,7 @@ body:has(#mobileNav[open]) {
 .paymentScan {
 	margin-block: 24px;
 	padding-block: 20px;
-	border-block: 1px solid #eaecef;
+	border-block: 1px solid var(--line);
 	overflow-wrap: anywhere;
 	font-variant-numeric: tabular-nums;
 }
@@ -684,17 +686,17 @@ body:has(#mobileNav[open]) {
 	display: block;
 	margin-block: 12px;
 	width: 100%;
-	accent-color: #f0b90b;
+	accent-color: var(--action);
 }
 .paymentScan article {
-	border-top: 1px solid #eaecef;
+	border-top: 1px solid var(--line);
 	padding-block: 16px;
 	line-height: 1.7;
 }
 .paymentScan article span {
 	margin-inline-start: 12px;
-	background: #fcd535;
-	color: #181a20;
+	background: var(--highlight);
+	color: var(--success);
 	padding: 3px 8px;
 }
 .paymentScan article a {
@@ -702,12 +704,12 @@ body:has(#mobileNav[open]) {
 	text-decoration: underline;
 }
 .paymentScan article small {
-	color: #474d57;
+	color: var(--slate);
 }
 .comparison {
 	margin-block: 32px;
 	container-type: inline-size;
-	color: #181a20;
+	color: var(--ink);
 }
 .comparison .deskHead {
 	justify-content: space-between;
@@ -715,20 +717,20 @@ body:has(#mobileNav[open]) {
 .liveTotals {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	border: 1px solid #eaecef;
+	border: 1px solid var(--line);
 	margin-block: 20px;
 	gap: 1px;
-	background: #eaecef;
+	background: var(--line);
 	border-radius: 10px;
 	overflow: hidden;
 }
 .liveTotals div {
-	background: white;
+	background: var(--surface);
 	padding: 18px;
 }
 .liveTotals div:first-child {
-	background: #181a20;
-	color: white;
+	background: var(--ink);
+	color: var(--surface);
 }
 .liveTotals bdi {
 	display: block;
@@ -738,12 +740,12 @@ body:has(#mobileNav[open]) {
 }
 .liveTotals small,
 .comparison p {
-	color: #474d57;
+	color: var(--slate);
 	font-size: 14px;
 	line-height: 1.6;
 }
 .liveTotals div:first-child small {
-	color: #fff;
+	color: var(--accent);
 }
 .liveFilters {
 	display: flex;
@@ -770,14 +772,14 @@ body:has(#mobileNav[open]) {
 	width: 100%;
 	height: 44px;
 	padding-inline: 12px;
-	border: 1px solid #eaecef;
+	border: 1px solid var(--line);
 	border-radius: 6px;
-	background-color: white;
+	background-color: var(--surface);
 }
 .liveFilters input[type="checkbox"] {
 	width: 18px;
 	height: 18px;
-	accent-color: #fcd535;
+	accent-color: var(--action);
 	flex: none;
 }
 .comparison table {
@@ -794,7 +796,7 @@ body:has(#mobileNav[open]) {
 .comparison th,
 .comparison td {
 	text-align: end;
-	border-bottom: 1px solid #eaecef;
+	border-bottom: 1px solid var(--line);
 	padding: 14px 6px;
 	white-space: normal;
 }
@@ -808,8 +810,8 @@ body:has(#mobileNav[open]) {
 	white-space: normal;
 	text-align: start;
 	padding: 4px;
-	background: white;
-	color: #181a20;
+	background: var(--surface);
+	color: var(--ink);
 	border: 0;
 	font-weight: bold;
 	max-width: 100%;
@@ -821,13 +823,13 @@ body:has(#mobileNav[open]) {
 	font-weight: 400;
 }
 .comparison .flag {
-	border-bottom: 3px solid #fcd535;
+	color: var(--warning);
 }
 .comparison td[colspan] {
 	line-height: 1.8;
-	background: #fff;
+	background: var(--surface);
 	padding: 16px;
-	border-inline-start: 3px solid #fcd535;
+	border-inline-start: 3px solid var(--action);
 }
 @container (max-width: 800px) {
 	.comparison table,
@@ -857,7 +859,7 @@ body:has(#mobileNav[open]) {
 	.comparison td[data-label]::before {
 		content: attr(data-label);
 		text-align: start;
-		color: #474d57;
+		color: var(--slate);
 	}
 	.comparison tr {
 		margin-bottom: 16px;
@@ -877,8 +879,8 @@ body:has(#mobileNav[open]) {
 	inset-inline-start: 12px;
 	top: -120px;
 	z-index: 9999;
-	background: white;
-	color: #181a20;
+	background: var(--surface);
+	color: var(--ink);
 	padding: 12px;
 	border: 2px solid currentColor;
 }
@@ -887,9 +889,9 @@ body:has(#mobileNav[open]) {
 }
 body :is(a, button, input, textarea, select, summary):focus-visible,
 .language:focus-within {
-	outline: 3px solid #181a20;
+	outline: 3px solid var(--ink);
 	outline-offset: 3px;
-	box-shadow: 0 0 0 3px white;
+	box-shadow: 0 0 0 3px var(--surface);
 }
 body :is(a, button, input, textarea, select, summary, #cases, main) {
 	scroll-margin-block: 98px;
@@ -902,7 +904,7 @@ body :is(a, button, input, textarea, select, summary, #cases, main) {
 }
 #cases article {
 	padding-block: 18px;
-	border-top: 1px solid #eaecef;
+	border-top: 1px solid var(--line);
 }
 #cases article p {
 	white-space: pre-wrap;
@@ -914,9 +916,9 @@ body :is(a, button, input, textarea, select, summary, #cases, main) {
 	max-width: 100%;
 	font: inherit;
 	padding: 12px;
-	background: white;
-	color: #181a20;
-	border: 1px solid #707581;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--control);
 	border-radius: 6px;
 }
 #cases .fields,

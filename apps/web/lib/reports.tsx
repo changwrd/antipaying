@@ -443,17 +443,24 @@ async function comparePdf(
 		const qr = container.querySelector("svg");
 		if (!qr) throw Error("QR");
 		const { auditPdf } = await import("./audit-pdf");
-		const original = await auditPdf(
-			bundle,
-			bundle.body.scope === "private" ? list.organization : undefined,
-			t,
-			url,
-			["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname),
-			qr,
-		);
-		if (original.length !== file.size) return false;
-		const bytes = new Uint8Array(await file.arrayBuffer());
-		return original.every((byte, i) => bytes[i] === byte);
+		let bytes: Uint8Array | undefined;
+		for (const legacy of [false, true]) {
+			const original = await auditPdf(
+				bundle,
+				bundle.body.scope === "private" ? list.organization : undefined,
+				t,
+				url,
+				["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname),
+				qr,
+				legacy,
+			);
+			if (original.length !== file.size) continue;
+			const candidate: Uint8Array =
+				bytes ?? new Uint8Array(await file.arrayBuffer());
+			bytes = candidate;
+			if (original.every((byte, i) => candidate[i] === byte)) return true;
+		}
+		return false;
 	} finally {
 		root.unmount();
 	}
@@ -702,7 +709,11 @@ function Verification({ fragment, t }: { fragment: string; t: Text }) {
 					)}
 				</div>
 			)}
-			<output aria-live="polite" aria-atomic="true">
+			<output
+				data-result={busy ? "" : status}
+				aria-live="polite"
+				aria-atomic="true"
+			>
 				{busy
 					? `${t("working")} ${ledger ? `#${ledger}` : ""}`
 					: status && (

@@ -149,7 +149,11 @@ export function Access({ t, action }: { t: Text; action: string }) {
 				</output>
 			)}
 			{notice && (
-				<p className="feedback" role="alert">
+				<p
+					className="feedback"
+					data-success={["sent", "done"].includes(notice)}
+					role="alert"
+				>
 					{t(notice)}
 				</p>
 			)}

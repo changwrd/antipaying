@@ -20,12 +20,12 @@ function Rails() {
 					<path d="M0 60h92q20 0 20 20v28q0 16 16 16h36m-164 68h74q20 0 20 20v58q0 20 20 20h104q20 0 20 20v90M0 335h134q20 0 20 20v45" />
 					<path
 						d="M0 248h43q18 0 18 18v4q0 20 20 20h74"
-						stroke="var(--gold)"
+						stroke="var(--action)"
 						strokeDasharray="3 5"
 					/>
 					<circle cx="164" cy="124" r="5" fill="white" />
 					<circle cx="94" cy="229" r="5" fill="white" />
-					<circle cx="155" cy="290" r="13" fill="var(--yellow)" stroke="none" />
+					<circle cx="155" cy="290" r="13" fill="var(--accent)" stroke="none" />
 					<path
 						transform={i ? "translate(310 0) scale(-1 1)" : undefined}
 						d="m149 290 4 4 8-9"

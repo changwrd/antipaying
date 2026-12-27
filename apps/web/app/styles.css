@@ -2,14 +2,26 @@
 @source "../lib";
 @source "./";
 :root {
-	--ink: #181a20;
-	--slate: #474d57;
-	--line: #eaecef;
-	--yellow: #fcd535;
-	--gold: #f0b90b;
+	--ink: #122c40;
+	--action: #086d68;
+	--accent: #63d4bb;
+	--highlight: #e8f5f1;
+	--surface: #ffffff;
+	--subtle: #f7f9fa;
+	--slate: #526473;
+	--line: #dbe5e8;
+	--control: #74868e;
+	--success: var(--action);
+	--warning: #784407;
+	--warning-bg: #fff3dc;
+	--error: #993343;
+	--error-bg: #fff0f1;
+	--excess: #504386;
+	--excess-bg: #f1effb;
+	--shadow: 0 4px 18px #122c4009;
 }
 body {
-	background: white;
+	background: var(--surface);
 	color: var(--ink);
 	font:
 		16px / 1.55 Arial,
@@ -58,7 +70,7 @@ nav.bar {
 nav a[aria-current],
 a:hover {
 	text-decoration: underline;
-	text-decoration-color: var(--gold);
+	text-decoration-color: var(--action);
 	text-underline-offset: 6px;
 	text-decoration-thickness: 3px;
 }
@@ -67,7 +79,7 @@ button,
 input,
 select {
 	padding: 10px 15px;
-	border: 1px solid #b9bfc8;
+	border: 1px solid var(--control);
 	border-radius: 6px;
 	font: inherit;
 	font-size: 15px;
@@ -76,7 +88,7 @@ select {
 }
 input,
 select {
-	background: white;
+	background: var(--surface);
 	color: var(--ink);
 	min-width: 0;
 }
@@ -84,8 +96,8 @@ button,
 .primary {
 	display: inline-block;
 	font-weight: 600;
-	background: var(--yellow);
-	color: var(--ink);
+	background: var(--action);
+	color: var(--surface);
 	border-color: transparent;
 	cursor: pointer;
 	text-align: center;
@@ -96,12 +108,13 @@ button:disabled {
 }
 .primary:hover,
 button:hover {
-	background: var(--gold);
+	background: var(--ink);
 	text-decoration: none;
 }
 .compact button,
-.actions > button {
-	background: white;
+.actions > button:not(.primary) {
+	color: var(--action);
+	background: var(--surface);
 	border-color: var(--line);
 }
 :focus-visible {
@@ -151,7 +164,7 @@ h2 {
 	display: inline-block;
 	width: 20px;
 	height: 3px;
-	background: var(--gold);
+	background: var(--action);
 	margin-inline-end: 10px;
 	vertical-align: middle;
 }
@@ -197,7 +210,7 @@ th {
 	overflow-wrap: anywhere;
 }
 th {
-	background: #f6f7f8;
+	background: var(--subtle);
 	color: var(--slate);
 	font-size: 14px;
 }
@@ -267,8 +280,8 @@ output,
 	display: grid;
 	gap: 12px;
 	padding: 16px;
-	background: #fffae5;
-	border-inline-start: 4px solid var(--gold);
+	background: var(--highlight);
+	border-inline-start: 4px solid var(--action);
 	margin-bottom: 16px;
 }
 .notice {
@@ -277,7 +290,7 @@ output,
 	z-index: 1;
 }
 progress {
-	accent-color: var(--gold);
+	accent-color: var(--action);
 }
 [dir="rtl"] h1,
 [dir="rtl"] h2,

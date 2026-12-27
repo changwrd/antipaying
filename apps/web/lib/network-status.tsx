@@ -48,7 +48,7 @@ export function NetworkStatus({ t, org }: { t: Text; org: string }) {
 		};
 	}, [org]);
 	return (
-		<output className="networkStatus">
+		<output className="networkStatus" data-network={state}>
 			<Icon
 				name={state === "networkConnected" ? "network" : "pending"}
 				size={15}

@@ -1,3 +1,4 @@
+import { capturePage } from "./capture.mjs";
 import { Keypair, Networks } from "@stellar/stellar-sdk";
 import assert from "node:assert/strict";
 // Exercise the real browser SDK with the extension transport emulated in an isolated Chrome page.
@@ -60,6 +61,7 @@ export async function walletChecks(page, origin, owner, org) {
 		).length,
 		1,
 	);
+	await capturePage(page, "wallet");
 	await button("Remove verification").click();
 	await button("Sign to verify ownership").waitFor();
 	await page.evaluate(() => {

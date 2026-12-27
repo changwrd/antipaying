@@ -1,3 +1,4 @@
+import { capturePage } from "./e2e/capture.mjs";
 import { Keypair, Networks } from "@stellar/stellar-sdk";
 import { workspaceChecks } from "./e2e/workspace.mjs";
 import { refinement } from "./e2e/refinement.mjs";
@@ -480,6 +481,8 @@ test("test-only injected sessions exercise production organization and upload en
 			await tab.goto(`${origin}/reports`, { waitUntil: "networkidle" });
 			await tab.locator(".reportEntry button").first().click();
 			await tab.locator(".reportSeal svg").waitFor();
+
+			await capturePage(tab, "audit-report");
 			const pixels = await tab.locator(".reportSeal svg").evaluate((svg) => {
 				const canvas = document.createElement("canvas");
 				canvas.width = canvas.height = 512;
@@ -512,6 +515,7 @@ test("test-only injected sessions exercise production organization and upload en
 			await tab.getByRole("button", { name: "Download PDF" }).click();
 			const exported = await pdfDownload;
 			assert.equal(exported.suggestedFilename(), "Web-round-Audit-v1.pdf");
+			await exported.saveAs("private/phase-4c1/audit.pdf");
 			assert.match(
 				await tab.locator(".reportPaper").innerText(),
 				/Round house/,
@@ -569,6 +573,7 @@ test("test-only injected sessions exercise production organization and upload en
 					await tab.locator("output strong").innerText(),
 					changed ? /PDF differs/ : /Exact PDF match/,
 				);
+				if (!changed) await capturePage(tab, "verification-result");
 				await tab.getByRole("button", { name: "Remove file" }).click();
 				assert.equal(await tab.locator("output strong").count(), 0);
 			}
@@ -650,6 +655,7 @@ test("test-only injected sessions exercise production organization and upload en
 				await tab.goto(origin + path);
 				await tab.locator(".comparison th button").click();
 				await tab.locator(".comparison td a").waitFor();
+				if (lang === "en") await capturePage(tab, "campaign-evidence");
 				for (const width of [320, 375, 768, 1024, 1366, 1440]) {
 					await tab.setViewportSize({ width, height: 820 });
 					assert.ok(

@@ -3,6 +3,7 @@ import "./styles.css";
 import "./public.css";
 import "./reports.css";
 import "./workspace.css";
+import "./theme.css";
 import { cookies } from "next/headers";
 import {
 	direction,

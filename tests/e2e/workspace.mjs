@@ -1,3 +1,4 @@
+import { capturePage } from "./capture.mjs";
 import { walletChecks } from "./wallet.mjs";
 import { audit } from "./accessibility.mjs";
 import { chromium } from "playwright-core";
@@ -139,6 +140,13 @@ export async function workspaceChecks(
 						(l) => document.documentElement.lang === l,
 						lang,
 					);
+					if (lang === "en" && (token === owner || route === "campaigns/new"))
+						await capturePage(
+							page,
+							route.endsWith("/approval")
+								? "approval"
+								: route.replace("/", "-"),
+						);
 					for (const width of [1440, 1366, 1024, 768, 375, 320]) {
 						await page.setViewportSize({ width, height: 900 });
 						const problem = await page.evaluate(() => {
@@ -160,16 +168,6 @@ export async function workspaceChecks(
 							return "";
 						});
 						if (problem) issues.push([route, width, lang, problem]);
-						if (
-							lang === "en" &&
-							token === owner &&
-							route === "workspace" &&
-							(width === 1440 || width === 375)
-						)
-							await page.screenshot({
-								path: `private/workspace-${width}.png`,
-								fullPage: true,
-							});
 					}
 				}
 				if (route === "workspace") {

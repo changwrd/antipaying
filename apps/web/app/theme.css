@@ -1,0 +1,230 @@
+:where(main) a:not(.primary, .btn, .brand),
+.menuLinks a:hover,
+.appHeader .primaryNav a[aria-current],
+.seal,
+.intro em,
+.closing em {
+	color: var(--action);
+}
+main .feature a,
+.balances > div:first-child span {
+	color: var(--accent);
+}
+.balances > div:not(:first-child) span {
+	color: var(--slate);
+}
+main :is(p, li, small, td, dd) a:not(.btn, .primary),
+.backLink {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.intro p,
+.compare p,
+.access > p:not(.feedback),
+.explain p {
+	color: var(--slate);
+}
+:is(.preview, .panel, .balances, .reportPaper, .liveTotals) {
+	box-shadow: var(--shadow);
+}
+.auditPage .panel {
+	background: var(--ink);
+	color: var(--surface);
+	border-color: var(--ink);
+}
+.auditPage .panel :is(.metrics span, .progressLine > span, .coverage) {
+	color: var(--highlight);
+}
+.auditPage .panel :is(.metrics small, .progressLine bdi, .coverage strong) {
+	color: var(--accent);
+}
+.auditPage .panel :is(.metrics > div, .progressLine) {
+	border-color: #ffffff38;
+}
+.auditPage progress::-webkit-progress-value {
+	background: var(--accent);
+}
+.auditPage progress::-moz-progress-bar {
+	background: var(--accent);
+}
+.auditPage progress::-webkit-progress-bar {
+	background: var(--slate);
+}
+.auditPage progress {
+	background: var(--slate);
+}
+.metrics bdi,
+.balances bdi,
+.liveTotals bdi,
+table,
+dd,
+time {
+	font-variant-numeric: tabular-nums lining-nums;
+}
+.metrics bdi {
+	letter-spacing: -0.025em;
+}
+.preview .metrics > div:nth-child(3) bdi,
+.liveTotals > div:nth-child(3) bdi {
+	color: var(--success);
+}
+:is(.drawer, .passwordBox, .auditTable, .walletBar) button:not(.walletPrimary),
+.menuToggle,
+#resend,
+.navTools .mobileToggle,
+#mobileNav > button,
+.workShell .copyWallet,
+.workShell .recipientLine button {
+	color: var(--action);
+}
+:is(.btn, .primary, .walletBar .walletPrimary, .reportArea button.primary):not(
+		.plain
+	):hover {
+	color: var(--surface);
+	background: var(--ink);
+	border-color: var(--ink);
+}
+:is(
+		.btn.plain,
+		.compact button,
+		.actions > button:not(.primary),
+		.walletBar button:not(.walletPrimary)
+	):hover {
+	background: var(--highlight);
+	border-color: var(--action);
+	color: var(--action);
+}
+:where(input, select, textarea)::placeholder {
+	color: var(--slate);
+	opacity: 1;
+}
+.access input,
+.workShell :is(input, select, textarea):not([type="hidden"], [type="file"]),
+.searchBox input,
+.statusFilter select,
+.verifyPanels input:not([type="file"]),
+.btn.plain,
+.walletBar button:not(.walletPrimary),
+.actions > button:not(.primary),
+.compact button {
+	border-color: var(--control);
+}
+input:read-only:not([type="file"], [type="checkbox"]) {
+	background-color: var(--subtle);
+}
+input[type="checkbox"],
+progress,
+.toggle input {
+	accent-color: var(--action);
+}
+@media (prefers-reduced-motion: no-preference) {
+	:where(button, a, summary, input, textarea, select) {
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease,
+			border-color 0.15s ease;
+	}
+}
+:where(input, textarea, select):user-invalid {
+	border-color: var(--error);
+}
+.workShell .orgLine span,
+.sim,
+.seal,
+.verifyPage .fileCheck[data-drag="true"] {
+	background: var(--highlight);
+	color: var(--action);
+}
+.workShell .orgLine span {
+	padding: 4px 11px;
+	border: 0;
+}
+.workShell .deskHead {
+	row-gap: 16px;
+}
+.networkStatus[data-network="networkConnected"] svg {
+	color: var(--success);
+}
+.networkStatus[data-network="networkUnknown"] svg,
+.networkStatus span {
+	color: var(--warning);
+}
+.workShell .walletBar {
+	border: 1px solid var(--line);
+	background: var(--subtle);
+	padding: 16px;
+	border-radius: 10px;
+}
+.workShell .walletBar bdi,
+.paymentScan article [dir="ltr"]:not(strong),
+.comparison td[colspan] a,
+.wallet {
+	font-family: Consolas, monospace;
+	overflow-wrap: anywhere;
+	unicode-bidi: isolate;
+}
+.paymentScan article {
+	padding: 18px 16px;
+	border-inline-start: 3px solid var(--action);
+	background: var(--subtle);
+	margin-block: 12px;
+	line-height: 1.75;
+}
+.paymentScan article span,
+.comparison [data-finding] strong {
+	display: inline-block;
+	border-radius: 5px;
+	padding: 4px 8px;
+	font-size: 13px;
+	font-weight: 600;
+}
+.paymentScan article span,
+.comparison [data-finding] strong.flag {
+	color: var(--warning);
+	background: var(--warning-bg);
+}
+.comparison [data-finding="matched"] strong,
+.verifyPage output:is([data-result="pdfSame"], [data-result="verifiedReport"]) {
+	background: var(--highlight);
+	color: var(--success);
+}
+.comparison [data-finding="overpaid"] strong.flag {
+	color: var(--excess);
+	background: var(--excess-bg);
+}
+.comparison
+	[data-finding]:is([data-finding="wrong"], [data-finding="missing"])
+	strong.flag,
+.feedback[data-success="false"],
+.notice[data-success="false"],
+.verifyPage
+	output:is([data-result="pdfDifferent"], [data-result="invalidReport"]) {
+	background: var(--error-bg);
+	color: var(--error);
+	border-color: var(--error);
+}
+.rowIssue,
+.walletBar [role="alert"] {
+	color: var(--error);
+}
+.comparison td[colspan],
+.comparison tbody tr:focus-within,
+.workShell tbody tr:hover,
+.auditTable tbody tr:focus-within {
+	background: var(--highlight);
+}
+.comparison th button {
+	background: transparent;
+	color: var(--action);
+}
+.reportPaper .reportTop {
+	border-bottom: 2px solid var(--action);
+}
+.reportArea .reportSeal,
+.verifyPanels > section {
+	background: var(--subtle);
+	padding: 16px;
+}
+.reportArea output:not(:empty) {
+	background: var(--subtle);
+}

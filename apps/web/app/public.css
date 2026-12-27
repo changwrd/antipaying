@@ -13,15 +13,16 @@ select {
 	appearance: none;
 	padding-inline-end: 36px;
 	background:
-		white
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23181A20' stroke-width='1.7'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")
+		var(--surface)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23122C40' stroke-width='1.7'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")
 		no-repeat right 10px center / 18px;
 }
 [dir="rtl"] select {
 	background-position: left 10px center;
 }
 input[type="file"]::file-selector-button {
-	background: var(--yellow);
+	color: var(--surface);
+	background: var(--action);
 	padding: 6px 10px;
 	margin-inline-end: 12px;
 	border-radius: 5px;
@@ -36,7 +37,7 @@ main.auditPage {
 }
 .mast {
 	position: relative;
-	background: white;
+	background: var(--surface);
 	z-index: 5;
 }
 .mast .bar {
@@ -147,7 +148,8 @@ footer .brand {
 	flex-wrap: wrap;
 }
 .btn {
-	background: var(--yellow);
+	color: var(--surface);
+	background: var(--action);
 	border: 1px solid transparent;
 	border-radius: 7px;
 	cursor: pointer;
@@ -157,16 +159,16 @@ footer .brand {
 	font-weight: 600;
 	justify-content: center;
 	gap: 9px;
-	transition: background 0.15s ease;
 }
 .btn:hover {
-	background: var(--gold);
+	background: var(--ink);
 	text-decoration: none;
 }
 .btn.plain {
-	background: white;
+	color: var(--action);
+	background: var(--surface);
 	border-color: var(--line);
-	box-shadow: 0 1px 2px #181a2009;
+	box-shadow: 0 1px 2px #122c4009;
 }
 .btn.plain:hover {
 	border-color: var(--slate);
@@ -228,12 +230,12 @@ footer .brand {
 	border: 1px solid var(--line);
 	border-radius: 14px;
 	overflow: hidden;
-	background: white;
+	background: var(--surface);
 }
 .preview {
 	box-shadow:
-		0 8px 32px #181a2009,
-		0 2px 5px #181a2006;
+		0 8px 32px #122c4009,
+		0 2px 5px #122c4006;
 }
 .preview > .between {
 	padding: 21px 28px;
@@ -262,17 +264,17 @@ footer .brand {
 	padding: 4px 10px;
 	border-radius: 5px;
 	gap: 6px;
-	background: #181a2008;
+	background: var(--subtle);
 }
 .sim {
 	border-radius: 20px;
-	background: #fcd53530;
+	background: var(--highlight);
 }
 .sim i {
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
-	background: var(--gold);
+	background: var(--action);
 }
 .metrics {
 	display: grid;
@@ -325,10 +327,10 @@ footer .brand {
 	background: var(--line);
 }
 .coverage progress::-webkit-progress-value {
-	background: var(--yellow);
+	background: var(--action);
 }
 .coverage progress::-moz-progress-bar {
-	background: var(--yellow);
+	background: var(--action);
 }
 .preview .coverage {
 	margin: 0 28px 24px;
@@ -344,7 +346,7 @@ footer .brand {
 	text-align: end;
 }
 .auditTable th {
-	background: #181a2007;
+	background: var(--subtle);
 	font-weight: 500;
 	font-size: 13px;
 }
@@ -361,10 +363,9 @@ footer .brand {
 }
 .auditTable tbody tr {
 	position: relative;
-	transition: background 0.15s;
 }
 .auditTable tbody tr:hover {
-	background: #fcd5350f;
+	background: var(--highlight);
 }
 .auditTable button {
 	background: none;
@@ -391,20 +392,24 @@ footer .brand {
 	border: 0;
 }
 .badge.matched {
-	background: white;
-	box-shadow: inset 0 0 0 1px var(--line);
+	background: var(--highlight);
+	color: var(--success);
 }
-.badge.partial,
-.badge.wrong,
-.badge.missing {
-	background: #fcd53538;
+.badge.missing,
+.badge.wrong {
+	color: var(--error);
+	background: var(--error-bg);
+}
+.badge.partial {
+	background: var(--warning-bg);
+	color: var(--warning);
 }
 .badge.overpaid {
-	background: var(--ink);
-	color: white;
+	background: var(--excess-bg);
+	color: var(--excess);
 }
 .section {
-	padding: 108px 0;
+	padding: clamp(60px, 7vw, 96px) 0;
 }
 .section h2,
 .feature h2,
@@ -431,7 +436,7 @@ footer .brand {
 		serif;
 }
 .step svg {
-	border-bottom: 3px solid var(--yellow);
+	border-bottom: 3px solid var(--action);
 	padding-bottom: 6px;
 	height: 34px;
 	width: 28px;
@@ -457,7 +462,7 @@ footer .brand {
 }
 .feature {
 	background: var(--ink);
-	color: white;
+	color: var(--surface);
 	align-items: center;
 	padding: clamp(28px, 5vw, 72px);
 	grid-template-columns: 1.4fr 1fr;
@@ -473,7 +478,7 @@ footer .brand {
 .feature .cap,
 .feature a,
 .math div:last-child {
-	color: var(--yellow);
+	color: var(--accent);
 }
 .feature p {
 	color: var(--line);
@@ -485,7 +490,7 @@ footer .brand {
 	justify-content: space-between;
 	gap: 12px;
 	padding: 16px 0;
-	border-bottom: 1px solid #eaecef35;
+	border-bottom: 1px solid #dbe5e835;
 }
 .math bdi {
 	font-size: clamp(18px, 1.8vw, 26px);
@@ -520,7 +525,7 @@ footer .brand {
 	transform: rotate(45deg);
 }
 .stellar {
-	background: #fcd5351c;
+	background: var(--highlight);
 	align-items: center;
 	padding: 58px 7%;
 }
@@ -549,10 +554,10 @@ footer .brand {
 	right: -13%;
 	height: 24px;
 	width: 24px;
-	background: var(--yellow);
+	background: var(--action);
 }
 .orbit svg {
-	background: var(--yellow);
+	background: var(--accent);
 	z-index: 1;
 	padding: 12px;
 	width: 64px;
@@ -658,7 +663,7 @@ footer .brand {
 	cursor: pointer;
 }
 .uploadZone:hover {
-	background: #fcd53515;
+	background: var(--highlight);
 }
 .noRows {
 	padding: 36px;
@@ -675,10 +680,10 @@ footer .brand {
 	max-width: 100%;
 	padding: 28px;
 	color: var(--ink);
-	background: white;
+	background: var(--surface);
 }
 .drawer::backdrop {
-	background: #181a2055;
+	background: #122c4055;
 }
 .drawer button,
 .passwordBox button,
@@ -719,7 +724,7 @@ footer .brand {
 	width: 52px;
 	height: 52px;
 	border-radius: 12px;
-	background: #fcd53532;
+	background: var(--highlight);
 	justify-content: center;
 	margin: auto auto 22px;
 }
@@ -754,7 +759,7 @@ footer .brand {
 .switcher a,
 #resend {
 	text-decoration: underline;
-	text-decoration-color: var(--gold);
+	text-decoration-color: var(--action);
 	text-underline-offset: 4px;
 }
 .access input {
@@ -781,7 +786,7 @@ footer .brand {
 }
 .feedback {
 	padding: 12px;
-	background: #fcd53520;
+	background: var(--highlight);
 	font-size: 14px;
 }
 .switcher {
@@ -808,9 +813,9 @@ footer .brand {
 		inset-inline: 0;
 		padding: 22px;
 		display: grid;
-		background: white;
+		background: var(--surface);
 		border-block: 1px solid var(--line);
-		box-shadow: 0 16px 20px #181a2009;
+		box-shadow: 0 16px 20px #122c4009;
 	}
 	.auditTable :is(td, th) {
 		padding-inline: 12px;
@@ -1021,7 +1026,7 @@ footer .brand {
 	padding: 16px;
 	margin-bottom: 16px;
 	border: 1px solid var(--line);
-	border-inline-start: 3px solid var(--yellow);
+	border-inline-start: 3px solid var(--action);
 	overflow-wrap: anywhere;
 }
 .outside summary {

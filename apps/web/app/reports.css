@@ -2,13 +2,13 @@
 	margin-block: 32px;
 	min-width: 0;
 	overflow-wrap: anywhere;
-	color: #181a20;
+	color: var(--ink);
 	font-variant-numeric: tabular-nums;
 	line-height: 1.55;
 }
 .reportArea p,
 .reportArea small {
-	color: #474d57;
+	color: var(--slate);
 }
 .reportArea small {
 	display: block;
@@ -39,7 +39,7 @@
 	margin-block: 30px;
 }
 .verifyPanels > * {
-	border: 1px solid #eaecef;
+	border: 1px solid var(--line);
 	border-radius: 10px;
 	padding: 20px;
 	display: flex;
@@ -58,7 +58,7 @@
 	min-width: 0;
 	width: 100%;
 	height: 46px;
-	border: 1px solid #eaecef;
+	border: 1px solid var(--line);
 	border-radius: 6px;
 	padding-inline: 10px;
 	font: 14px monospace;
@@ -66,14 +66,14 @@
 .reportArea .fileCheck {
 	position: relative;
 	text-align: center;
-	background: #181a20;
-	color: white;
+	background: var(--ink);
+	color: var(--surface);
 	border-radius: 6px;
 	padding: 10px;
 	cursor: pointer;
 }
 .fileCheck:focus-within {
-	outline: 3px solid #f0b90b;
+	outline: 3px solid var(--action);
 	outline-offset: 3px;
 }
 .reportArea .fileCheck input {
@@ -87,17 +87,17 @@
 	white-space: normal;
 	max-width: 100%;
 	padding: 10px 16px;
-	border: 1px solid #eaecef;
+	border: 1px solid var(--line);
 	border-radius: 6px;
 	font-weight: 600;
 }
 .reportArea button.primary {
-	background: #fcd535;
-	border-color: #fcd535;
-	color: #181a20;
+	background: var(--action);
+	border-color: var(--action);
+	color: var(--surface);
 }
 .reportArea button:hover {
-	border-color: #f0b90b;
+	border-color: var(--action);
 }
 .reportEntry,
 .reportTop,
@@ -108,7 +108,7 @@
 	align-items: center;
 	gap: 16px;
 	padding-block: 16px;
-	border-bottom: 1px solid #eaecef;
+	border-bottom: 1px solid var(--line);
 }
 .reportEntry .actions,
 .reportPaper .actions {
@@ -121,15 +121,15 @@
 	display: block;
 	margin: 18px 0;
 	padding: 12px;
-	border-inline-start: 4px solid #fcd535;
+	border-inline-start: 4px solid var(--action);
 	font-weight: bold;
 }
 .reportPaper {
 	margin: 24px auto;
-	border: 1px solid #eaecef;
+	border: 1px solid var(--line);
 	padding: clamp(12px, 3vw, 42px);
 	max-width: 1050px;
-	background: white;
+	background: var(--surface);
 }
 .reportPaper .brand {
 	text-decoration: none;
@@ -140,7 +140,7 @@
 }
 .reportPaper section {
 	break-inside: avoid;
-	border-top: 1px solid #eaecef;
+	border-top: 1px solid var(--line);
 	padding-block: 12px;
 	font-size: 14px;
 }
@@ -161,17 +161,17 @@
 .reportArea dd {
 	padding: 9px;
 	margin: 0;
-	border-bottom: 1px solid #eaecef;
+	border-bottom: 1px solid var(--line);
 	min-width: 0;
 }
 .reportArea dt {
-	color: #474d57;
+	color: var(--slate);
 }
 .reportArea dd {
 	font-weight: 550;
 }
 .reportSeal {
-	border-block: 1px solid #eaecef;
+	border-block: 1px solid var(--line);
 	break-inside: avoid;
 }
 .reportSeal p {
@@ -237,20 +237,21 @@
 	}
 }
 .verifyPage .fileCheck {
-	background: #fff;
-	color: #181a20;
-	border: 2px dashed #a7abb2;
+	background: var(--surface);
+	color: var(--ink);
+	border: 2px dashed var(--control);
 	padding: 24px 12px;
 	justify-items: center;
 	gap: 14px;
 }
 .verifyPage .fileCheck:is(:hover, [data-drag="true"]) {
-	border-color: #f0b90b;
+	border-color: var(--action);
 }
 .verifyPage .fileCheck span {
+	color: var(--surface);
 	padding: 10px 18px;
 	border-radius: 6px;
-	background: #fcd535;
+	background: var(--action);
 }
 .verifyPage .fileCheck input {
 	height: 100%;

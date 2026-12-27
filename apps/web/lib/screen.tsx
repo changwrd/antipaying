@@ -1194,7 +1194,11 @@ export function Screen({
 						</div>
 					)}
 					{notice && (
-						<div className="notice" role="alert">
+						<div
+							className="notice"
+							data-success={notice === t("done")}
+							role="alert"
+						>
 							{notice}
 						</div>
 					)}

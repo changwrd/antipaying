@@ -159,7 +159,10 @@ export function Comparison({
 											<bdi dir="ltr">{money(val)}</bdi>
 										</td>
 									))}
-									<td data-label={t("status")}>
+									<td
+										data-label={t("status")}
+										data-finding={r.wrongAsset ? "wrong" : r.status}
+									>
 										<strong
 											className={
 												r.status === "matched" && !r.wrongAsset ? "" : "flag"

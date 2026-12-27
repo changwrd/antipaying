@@ -58,8 +58,8 @@ export function Brand() {
 	return (
 		<a className="brand" href="/">
 			<svg width="42" height="30" viewBox="0 0 47 32" aria-hidden="true">
-				<path fill="#181a20" d="M0 29 17 2H23L31 15H23L20 10 8 29Z" />
-				<path fill="#f0b90b" d="M14 19H22L26 25 39 4H47L30 31H23Z" />
+				<path fill="var(--ink)" d="M0 29 17 2H23L31 15H23L20 10 8 29Z" />
+				<path fill="var(--action)" d="M14 19H22L26 25 39 4H47L30 31H23Z" />
 			</svg>
 			Antipaying
 		</a>

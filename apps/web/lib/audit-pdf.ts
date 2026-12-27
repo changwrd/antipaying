@@ -9,10 +9,6 @@ import type { Bundle } from "../../../packages/stellar/src/report";
 import type { Text } from "./marks";
 import { money } from "./dashboard";
 
-const ink = rgb(24 / 255, 26 / 255, 32 / 255),
-	muted = rgb(71 / 255, 77 / 255, 87 / 255),
-	line = rgb(234 / 255, 236 / 255, 239 / 255),
-	gold = rgb(252 / 255, 213 / 255, 53 / 255);
 const W = 595,
 	H = 842,
 	L = 35,
@@ -27,7 +23,21 @@ export async function auditPdf(
 	url: string,
 	local: boolean,
 	qr: SVGSVGElement,
+	legacy = false,
 ) {
+	// Original comparison must reproduce the exact pre-4C.1 bytes.
+	const ink = legacy
+			? rgb(24 / 255, 26 / 255, 32 / 255)
+			: rgb(18 / 255, 44 / 255, 64 / 255),
+		muted = legacy
+			? rgb(71 / 255, 77 / 255, 87 / 255)
+			: rgb(82 / 255, 100 / 255, 115 / 255),
+		line = legacy
+			? rgb(234 / 255, 236 / 255, 239 / 255)
+			: rgb(219 / 255, 229 / 255, 232 / 255),
+		teal = rgb(8 / 255, 109 / 255, 104 / 255),
+		accent = legacy ? rgb(252 / 255, 213 / 255, 53 / 255) : teal;
+
 	const doc = await PDFDocument.create({ updateMetadata: false });
 	const regular = await doc.embedFont(StandardFonts.Helvetica),
 		bold = await doc.embedFont(StandardFonts.HelveticaBold),
@@ -98,7 +108,13 @@ export async function auditPdf(
 		context.font = css;
 		context.direction = rtl ? "rtl" : "ltr";
 		context.textAlign = "left";
-		context.fillStyle = color === muted ? "#474d57" : "#181a20";
+		context.fillStyle = legacy
+			? color === muted
+				? "#474d57"
+				: "#181a20"
+			: color === muted
+				? "#526473"
+				: "#122C40";
 		context.fillText(value, 5, size * 4.6);
 		const w = Math.min(max, canvas.width / 4),
 			height = (w * canvas.height) / canvas.width,
@@ -153,7 +169,7 @@ export async function auditPdf(
 			x: L,
 			y: H - 28,
 			scale: 0.68,
-			color: rgb(240 / 255, 185 / 255, 11 / 255),
+			color: legacy ? rgb(240 / 255, 185 / 255, 11 / 255) : teal,
 		});
 		text("Antipaying", L + 38, 29, 130, 16, "bold", ink, "left");
 		text(
@@ -166,7 +182,7 @@ export async function auditPdf(
 			muted,
 			"right",
 		);
-		rect(L, 61, width, 1.5, gold);
+		rect(L, 61, width, 1.5, accent);
 		rect(L, 797, width, 1);
 		text(
 			privateCopy ? t("privatePdf") : t("redacted"),
@@ -224,7 +240,7 @@ export async function auditPdf(
 		);
 		y += 25;
 	}
-	rect(L, y, width, 32, gold);
+	rect(L, y, width, 32, legacy ? accent : rgb(232 / 255, 245 / 255, 241 / 255));
 	text(status, L + 10, y + 8, 132, 12, "bold");
 	text(
 		`${t("coverage")}   ${Number((BigInt(v.credited) * 10000n) / BigInt(v.approved)) / 100}%`,
@@ -244,7 +260,7 @@ export async function auditPdf(
 		(width * Number((BigInt(v.credited) * 1000000n) / BigInt(v.approved))) /
 			1000000,
 		6,
-		ink,
+		legacy ? ink : teal,
 	);
 	y += 22;
 	info(`${t("reports")} · ID`, h.id, true);
@@ -332,7 +348,7 @@ export async function auditPdf(
 				true,
 			);
 			y += 24;
-			rect(L, y, width, 1.5, gold);
+			rect(L, y, width, 1.5, accent);
 		}
 		room(85);
 		table();
@@ -421,7 +437,7 @@ export async function auditPdf(
 	info("SHA-256", bundle.hash, true);
 	y += 12;
 	room(156);
-	rect(L, y, width, 1.5, gold);
+	rect(L, y, width, 1.5, accent);
 	y += 12;
 	const qx = rtl ? R - 120 : L,
 		tx = rtl ? L : L + 134;
