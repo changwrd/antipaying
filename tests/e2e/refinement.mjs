@@ -1,3 +1,4 @@
+import { audit } from "./accessibility.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -8,12 +9,23 @@ export function refinement(origin) {
 			const page = await browser.newPage({ deviceScaleFactor: 1 });
 			const issues = [];
 			page.on("pageerror", (err) => issues.push(err.message));
-			const paths = ["", "demo", "sign-in", "register", "recover"];
+			const paths = [
+				"",
+				"demo",
+				"sign-in",
+				"register",
+				"recover",
+				"reset",
+				"enroll",
+				"auth/verify",
+				"verify",
+			];
 			for (const path of paths) {
 				const response = await page.goto(`${origin}/${path}`, {
 					waitUntil: "networkidle",
 				});
 				assert.equal(response.status(), 200);
+				await audit(page, path, issues);
 				for (const width of [1440, 1366, 1024, 768, 375, 320]) {
 					await page.setViewportSize({
 						width,

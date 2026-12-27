@@ -80,6 +80,13 @@ test("MFA required for ownership and membership administration", async () => {
 	await assert.rejects(read({ token: weak }, a));
 });
 test("email-bound invitation expires and cannot be replayed", async () => {
+	const cancelled = await invite(writer, "distributor");
+	await assert.rejects(invite(writer, "reviewer"));
+	const pending = (await store.run(owner.token, a, (w) => w.team())).invites[0];
+	await store.run(owner.token, a, (w) =>
+		w.manage("cancel", pending.id, null, null, null),
+	);
+	await assert.rejects(store.join(writer.token, cancelled));
 	const old = await invite(writer, "distributor");
 	await db.query("update ap.invitations set expires=now()-interval '1 hour'");
 	await assert.rejects(store.join(writer.token, old));
@@ -592,6 +599,38 @@ test("reviewer scan leases survive restart, isolate evidence and reject stale or
 	const [record] = await store.run(reviewer.token, a, (_, q) =>
 		reportList(q, id),
 	);
+	const note = (who, org = a, dest = op.destination) =>
+		store.run(who.token, org, (_, q) =>
+			q(
+				sql`select annotate(${record.snapshot},${dest},'reviewed','Internal observation')`,
+			),
+		);
+	await assert.rejects(note(owner));
+	await assert.rejects(note(other, b));
+	await assert.rejects(note(reviewer, a, "unknown"));
+	await note(reviewer);
+	await assert.rejects(
+		store.run(reviewer.token, a, (_, q) =>
+			q(sql`update review_notes set body='changed'`),
+		),
+	);
+	assert.equal(
+		(
+			await store.run(owner.token, a, (_, q) =>
+				q(sql`select body from review_notes`),
+			)
+		)[0].body,
+		"Internal observation",
+	);
+	assert.equal(
+		(
+			await store.run(other.token, b, (_, q) =>
+				q(sql`select body from review_notes`),
+			)
+		).length,
+		0,
+	);
+	assert.equal((await view()).snapshot.report.totals.credited, "1");
 	const act = (who, action, org = a) =>
 		store.run(who.token, org, (_, q) =>
 			reportAction(q, record.snapshot, `report.${action}`),
@@ -926,4 +965,31 @@ test("competing verified distributors in separate tenants cannot share a frozen 
 	await winner.run((_, q) => q(sql`delete from wallet_proofs`));
 	await assert.rejects(loser.freeze());
 	await assert.rejects(loser.run((_, q) => q(sql`select worker_health()`)));
+});
+test("Settings isolate session handles and enforce recent MFA", async () => {
+	const u = await user("settings"),
+		v = await user("neighbor"),
+		second = await store.issue(u.id, u.email, false);
+	const settings = (token) =>
+		store.run(
+			token,
+			"",
+			async (_, q) => (await q(sql`select my_settings() s`))[0].s,
+		);
+	const change = (token, name, id) =>
+		store.run(token, "", (_, q) =>
+			q(sql`select change_settings(${name},${id})`),
+		);
+	await change(u.token, "Example", null);
+	const info = await settings(u.token);
+	assert.equal(info.display, "Example");
+	assert.equal(info.sessions.length, 2);
+	const remote = info.sessions.find((s) => !s.current).id,
+		local = info.sessions.find((s) => s.current).id;
+	await assert.rejects(change(v.token, null, remote));
+	await assert.rejects(change(second, null, local));
+	await assert.rejects(change(u.token, null, local));
+	await change(u.token, null, remote);
+	await assert.rejects(settings(second));
+	assert.equal((await settings(u.token)).sessions.length, 1);
 });

@@ -289,6 +289,7 @@ function Document({
 	);
 }
 export function Reports({
+	standalone = false,
 	organization,
 	records,
 	owner,
@@ -296,6 +297,7 @@ export function Reports({
 	t,
 }: {
 	organization: string | undefined;
+	standalone?: boolean;
 	records: Awaited<ReturnType<typeof reportList>>;
 	owner: boolean;
 	org: string;
@@ -337,7 +339,7 @@ export function Reports({
 	}
 	return (
 		<section className="reportArea">
-			<h2>{t("reports")}</h2>
+			{standalone ? <h1>{t("reports")}</h1> : <h2>{t("reports")}</h2>}
 			<p>{t(owner ? "shareWarning" : "fileHelp")}</p>
 			{!records.length && <p>{t("empty")}</p>}
 			{records.map((r) => (

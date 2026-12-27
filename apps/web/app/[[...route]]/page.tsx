@@ -28,7 +28,7 @@ export default async function Page({
 		].includes(path)
 	) {
 		if (
-			!/^(workspace|reports|campaigns|campaigns\/(new|[a-f0-9-]{36}(\/approval)?)|team|activity|account|onboarding)$/.test(
+			!/^(workspace|exceptions|reports|campaigns|campaigns\/(new|[a-f0-9-]{36}(\/approval)?)|team|activity|account|onboarding)$/.test(
 				path,
 			)
 		)

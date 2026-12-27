@@ -872,3 +872,70 @@ body:has(#mobileNav[open]) {
 		flex-basis: 100%;
 	}
 }
+.skipMain {
+	position: fixed;
+	inset-inline-start: 12px;
+	top: -120px;
+	z-index: 9999;
+	background: white;
+	color: #181a20;
+	padding: 12px;
+	border: 2px solid currentColor;
+}
+.skipMain:focus {
+	top: 10px;
+}
+body :is(a, button, input, textarea, select, summary):focus-visible,
+.language:focus-within {
+	outline: 3px solid #181a20;
+	outline-offset: 3px;
+	box-shadow: 0 0 0 3px white;
+}
+body :is(a, button, input, textarea, select, summary, #cases, main) {
+	scroll-margin-block: 98px;
+}
+#cases,
+.workShell .accountBox,
+.workShell .member {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+#cases article {
+	padding-block: 18px;
+	border-top: 1px solid #eaecef;
+}
+#cases article p {
+	white-space: pre-wrap;
+}
+#cases textarea,
+#cases select {
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	font: inherit;
+	padding: 12px;
+	background: white;
+	color: #181a20;
+	border: 1px solid #707581;
+	border-radius: 6px;
+}
+#cases .fields,
+#cases label,
+.workShell .filters label {
+	min-width: 0;
+	max-width: 100%;
+}
+.workShell .member {
+	flex-wrap: wrap;
+	gap: 14px;
+}
+.workShell .filters select {
+	max-width: 100%;
+}
+.workShell .columns section {
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
+.workShell .columns .language {
+	display: inline-flex;
+}

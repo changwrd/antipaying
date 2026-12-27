@@ -116,11 +116,12 @@ export async function scanView(q: Query, campaign: string, page = 0) {
 		: [];
 	const [snapshot] = await q<{
 		job: string;
+		id: string;
 		cutoff: string;
 		report: import("./snapshot.js").Report;
 		operations: Payment[];
 	}>(
-		sql`select x.job,x.cutoff,x.result->'report' report,coalesce((select jsonb_agg(o.evidence order by o.ledger,o.operation_id) from scan_observations s join operations o using(org,network,operation_id) where s.org=x.org and s.campaign=x.campaign and s.job=x.job),'[]'::jsonb) operations from snapshots x join scan_jobs j on j.id=x.job and j.org=x.org where x.campaign=${campaign} and x.engine='stroops-v1' order by x.cutoff desc,j.finished desc limit 1`,
+		sql`select x.id,x.job,x.cutoff,x.result->'report' report,coalesce((select jsonb_agg(o.evidence order by o.ledger,o.operation_id) from scan_observations s join operations o using(org,network,operation_id) where s.org=x.org and s.campaign=x.campaign and s.job=x.job),'[]'::jsonb) operations from snapshots x join scan_jobs j on j.id=x.job and j.org=x.org where x.campaign=${campaign} and x.engine='stroops-v1' order by x.cutoff desc,j.finished desc limit 1`,
 	);
 	return { latest, good, rows, page, snapshot };
 }

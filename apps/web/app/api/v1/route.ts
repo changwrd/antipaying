@@ -127,6 +127,13 @@ async function handle(req: NextRequest) {
 	}
 	if (!token) throw new Denied(401);
 	await db.throttle(`write:${token}`, 120);
+	if (action === "personal" || action === "endSession")
+		return db.run(token, "", async (_, q) => {
+			await q(
+				sql`select change_settings(${action === "personal" ? text.parse(raw.display) : null},${action === "endSession" ? uuid.parse(raw.target) : null})`,
+			);
+			return go("account");
+		});
 	if (action === "create")
 		return choose(
 			await db.create(
@@ -171,6 +178,18 @@ async function handle(req: NextRequest) {
 		});
 	}
 	if (!org || org !== raw.org) throw new Denied(409);
+	if (action === "investigation")
+		return db.run(token, org, async (_, q) => {
+			const sid = uuid.parse(raw.snapshot);
+			const [item] = await q<{ campaign: string }>(
+				sql`select campaign from snapshots where id=${sid}`,
+			);
+			if (!item) throw new Denied(403);
+			await q(
+				sql`select annotate(${sid},${text.parse(raw.destination)},${z.enum(["openCase", "investigating", "reviewed"]).parse(raw.stage)},${z.string().trim().min(1).max(2000).parse(raw.note)})`,
+			);
+			return go(`campaigns/${item.campaign}#cases`);
+		});
 	if (action.startsWith("report.")) {
 		const name = z
 			.enum(["report.issue", "report.open", "report.share", "report.revoke"])

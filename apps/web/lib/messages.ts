@@ -25,6 +25,53 @@ const rows = {
 		"Check the selected organization and whether this email already belongs to a team member.|请检查所选组织以及此邮箱是否已属于团队成员。|Comprueba la organización seleccionada y si el correo ya pertenece al equipo.|تحقق من المؤسسة المختارة وما إذا كان البريد يخص عضوًا في الفريق بالفعل.|Vérifiez l’organisation choisie et si cette adresse appartient déjà à un membre.|בדקו את הארגון שנבחר ואם הכתובת כבר שייכת לחבר צוות.|Organisation prüfen und nachsehen, ob diese Adresse bereits zum Team gehört.|선택한 조직과 해당 이메일이 이미 팀에 등록되어 있는지 확인하세요.|選択した組織と、このメールアドレスがすでにメンバーに登録されていないか確認してください。",
 	...scanMessages,
 	...reportMessages,
+	lastOwner:
+		"Only owner · add another owner before changing access|唯一所有者 · 请先添加其他所有者|Único propietario · añade otro antes de cambiar el acceso|المالك الوحيد · أضف مالكًا آخر قبل تعديل الوصول|Propriétaire unique · ajoutez un autre propriétaire avant toute modification|בעלים יחיד · יש להוסיף בעלים לפני שינוי הגישה|Einziger Inhaber · zuerst weiteren Inhaber hinzufügen|유일한 소유자 · 권한 변경 전에 소유자를 추가하세요|唯一の所有者です。変更前に所有者を追加してください",
+	inviteList:
+		"Invitations|邀请|Invitaciones|الدعوات|Invitations|הזמנות|Einladungen|초대|招待",
+	inviteLife:
+		"Valid for 48 hours. Share privately with the invited person.|有效期48小时。请私下发给受邀人。|Válido 48 horas. Compártelo en privado con la persona invitada.|صالح لمدة 48 ساعة. أرسله إلى المدعو على انفراد.|Valable 48 h. À transmettre en privé à la personne invitée.|בתוקף ל־48 שעות. יש למסור למוזמן בפרטיות.|48 Stunden gültig. Nur privat mit der eingeladenen Person teilen.|48시간 유효합니다. 초대 대상자에게만 전달하세요.|48時間有効です。招待した方だけにお伝えください。",
+	sameRole:
+		"Select a different role.|请选择其他角色。|Elige otro rol.|اختر دورًا آخر.|Choisissez un autre rôle.|בחרו תפקיד אחר.|Andere Rolle auswählen.|다른 역할을 선택하세요.|別の役割を選択してください。",
+	withFactor:
+		"With MFA|已使用多因素验证|Con MFA|مع التحقق المتعدد|Avec MFA|עם אימות רב־שלבי|Mit MFA|다단계 인증 사용|多要素認証あり",
+	withoutFactor:
+		"Without MFA|未使用多因素验证|Sin MFA|دون تحقق متعدد|Sans MFA|ללא אימות רב־שלבי|Ohne MFA|다단계 인증 미사용|多要素認証なし",
+	sessionStep:
+		"To end other sessions, sign in with MFA within the last 10 minutes.|结束其他会话前，请在十分钟内使用多因素验证登录。|Para cerrar otras sesiones, inicia sesión con MFA en los últimos 10 minutos.|لإنهاء جلسات أخرى يجب تسجيل الدخول بتحقق متعدد خلال آخر 10 دقائق.|Pour fermer les autres sessions, connectez-vous avec MFA depuis moins de 10 minutes.|לסגירת הפעלות אחרות יש להתחבר עם אימות רב־שלבי בעשר הדקות האחרונות.|Zum Beenden anderer Sitzungen ist eine MFA-Anmeldung innerhalb der letzten 10 Minuten erforderlich.|다른 세션을 종료하려면 최근 10분 이내에 다단계 인증으로 로그인해야 합니다.|他のセッションを終了するには直近10分以内の多要素認証が必要です。",
+	skipMain:
+		"Skip to content|跳到正文|Saltar al contenido|انتقل إلى المحتوى|Aller au contenu|דילוג לתוכן|Zum Inhalt|본문으로 이동|本文へ移動",
+	personal:
+		"Save name|保存姓名|Guardar nombre|حفظ الاسم|Enregistrer le nom|שמירת שם|Namen speichern|이름 저장|名前を保存",
+	sessionsTitle:
+		"Active sessions · last used (UTC)|活动会话 · 上次使用 (UTC)|Sesiones activas · último uso (UTC)|الجلسات النشطة · آخر استخدام (UTC)|Sessions actives · dernier accès (UTC)|הפעלות פעילות · שימוש אחרון (UTC)|Aktive Sitzungen · letzte Nutzung (UTC)|활성 세션 · 마지막 사용 (UTC)|有効なセッション・最終使用 (UTC)",
+	thisSession:
+		"This session|当前会话|Esta sesión|هذه الجلسة|Cette session|הפעלה זו|Diese Sitzung|현재 세션|現在のセッション",
+	endSession:
+		"End session|结束会话|Cerrar sesión|إنهاء الجلسة|Fermer la session|סיום הפעלה|Sitzung beenden|세션 종료|セッション終了",
+	expiredInvite:
+		"Expired|已过期|Caducada|منتهية|Expirée|פג תוקף|Abgelaufen|만료됨|期限切れ",
+	expiresInvite:
+		"Expires|到期|Caduca|تنتهي|Expiration|תוקף עד|Gültig bis|만료|期限",
+	eventType: "Action|操作|Acción|الإجراء|Action|פעולה|Aktion|작업|操作",
+	eventDay: "Date|日期|Fecha|التاريخ|Date|תאריך|Datum|날짜|日付",
+	lookup:
+		"Campaign, actor or record ID|项目、操作人或记录 ID|Campaña, agente o ID de registro|الحملة أو معرّف المستخدم أو السجل|Campagne, acteur ou ID de fiche|קמפיין, מזהה משתמש או רשומה|Kampagne, Nutzer- oder Datensatz-ID|캠페인, 사용자 또는 기록 ID|キャンペーン、実行者または記録 ID",
+	investigation:
+		"Exception review|异常审核|Revisión de incidencias|مراجعة الاستثناءات|Examen des anomalies|בדיקת חריגות|Abweichungen prüfen|예외 검토|例外の確認",
+	caseNote:
+		"Internal note|内部备注|Nota interna|ملاحظة داخلية|Note interne|הערה פנימית|Interne Notiz|내부 메모|内部メモ",
+	openCase: "Open|待处理|Abierta|مفتوحة|Ouverte|פתוחה|Offen|미해결|未対応",
+	investigating:
+		"Investigating|调查中|En investigación|قيد التحقيق|En cours|בבדיקה|In Prüfung|조사 중|調査中",
+	reviewed:
+		"Reviewed|已审核|Revisada|تمت المراجعة|Examinée|נבדקה|Geprüft|검토 완료|確認済み",
+	appendNote:
+		"Add permanent note|添加永久备注|Añadir nota permanente|إضافة ملاحظة دائمة|Ajouter une note permanente|הוספת הערה קבועה|Dauerhafte Notiz hinzufügen|영구 메모 추가|メモを永久保存",
+	caseInfo:
+		"Notes are permanent. Review status never changes the amounts.|备注永久保存。审核状态不影响金额。|Las notas son permanentes. El estado no cambia los importes.|الملاحظات دائمة ولا تغير المراجعة المبالغ.|Les notes sont définitives. Le statut ne change pas les montants.|ההערות קבועות. הבדיקה אינה משנה סכומים.|Notizen bleiben erhalten. Der Status ändert keine Beträge.|메모는 영구 보관됩니다. 상태는 금액에 영향을 주지 않습니다.|メモは削除できません。確認状況は金額に影響しません。",
+	changeViaEmail:
+		"Change password by email|通过邮件修改密码|Cambiar contraseña por correo|تغيير كلمة المرور بالبريد|Changer le mot de passe par e-mail|שינוי סיסמה בדוא״ל|Passwort per E-Mail ändern|이메일로 비밀번호 변경|メールでパスワードを変更",
 	sourceRequired:
 		"Verify your distributor wallet and use a separate source for each campaign. Refresh the draft before retrying.|请验证分发钱包，每个项目使用独立的付款账户。重试前请刷新草稿。|Verifica tu cartera de distribución y usa una cuenta distinta por campaña. Actualiza el borrador antes de reintentar.|تحقق من محفظة الموزع واستخدم مصدرًا منفصلًا لكل حملة. حدّث المسودة قبل المحاولة.|Vérifiez votre portefeuille de distribution et utilisez un compte distinct par campagne. Actualisez le brouillon avant de réessayer.|יש לאמת את ארנק המפיץ ולהשתמש במקור נפרד לכל קמפיין. יש לרענן את הטיוטה לפני ניסיון נוסף.|Verteiler-Wallet bestätigen und pro Kampagne ein eigenes Quellkonto verwenden. Entwurf vor erneutem Versuch aktualisieren.|배포 지갑을 인증하고 캠페인별로 별도 계정을 사용하세요. 재시도 전에 초안을 새로고침하세요.|配布用ウォレットを認証し、キャンペーンごとに別の送金元を使用してください。再試行前に下書きを更新してください。",
 	snapshotBlocked:

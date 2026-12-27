@@ -60,6 +60,7 @@ async function migrate(db) {
 			[10, "010_reports"],
 			[11, "011_fences"],
 			[12, "012_reliability"],
+			[13, "013_settings"],
 		]) {
 			const sql = readFileSync(
 				`packages/db/migrations/${file}.sql`,

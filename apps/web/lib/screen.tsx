@@ -5,11 +5,12 @@ import {
 	direction,
 	type Locale,
 } from "../../../packages/i18n/src/locales";
-import { Dashboard, Timeline, money } from "./dashboard";
+import { Dashboard, Timeline, money, eventLabels } from "./dashboard";
 import type { Data } from "./server";
 import { languages, translate } from "./messages";
 import { Recipients, CopyAddress, share } from "./recipients";
 import { Reports, Verify } from "./reports";
+import { WalletPanel } from "./wallet-panel";
 import { Evidence } from "./evidence";
 import { Approval } from "./approval";
 import { Access } from "./access";
@@ -58,6 +59,16 @@ export function Screen({
 	}, []);
 	const [lang, changeLang] = useState(initial);
 	const [notice, setNotice] = useState("");
+	const [saved, showSaved] = useState(false);
+	useEffect(() => {
+		try {
+			const destination = sessionStorage.getItem("ap-saved");
+			sessionStorage.removeItem("ap-saved");
+			showSaved(destination === location.pathname + location.hash);
+		} catch {
+			/* Storage may be disabled. */
+		}
+	}, []);
 	const [busy, setBusy] = useState(false);
 	const [menu, setMenu] = useState(false);
 
@@ -85,6 +96,10 @@ export function Screen({
 		const form = e.currentTarget;
 		const body = new FormData(form);
 		const action = String(body.get("action"));
+		if (action === "assign" && body.get("role") === body.get("previous")) {
+			setNotice(t("sameRole"));
+			return;
+		}
 		if (action === "draft") {
 			const csv = String(body.get("schedule"));
 			if (!csv) {
@@ -101,10 +116,33 @@ export function Screen({
 			return;
 		}
 		if (
-			["revoke", "assign", "review", "cancel"].includes(action) &&
-			!window.confirm(`${t(action === "review" ? "submit" : action)}?`)
+			[
+				"revoke",
+				"assign",
+				"review",
+				"cancel",
+				"endSession",
+				"profile",
+				"invite",
+				"investigation",
+			].includes(action) &&
+			!window.confirm(
+				[
+					`${form.getAttribute("aria-label")}?`,
+					org?.name,
+					form.closest(".member")?.querySelector("bdi,time")?.textContent,
+					body.get("email"),
+					body.get("name"),
+					body.has("role") ? t(String(body.get("role"))) : "",
+					body.get("destination"),
+					body.has("stage") ? t(String(body.get("stage"))) : "",
+				]
+					.filter(Boolean)
+					.join("\n"),
+			)
 		)
 			return;
+		showSaved(false);
 		setBusy(true);
 		setNotice("");
 		setInvite("");
@@ -184,10 +222,29 @@ export function Screen({
 				return;
 			}
 			if (out.path) {
+				if (
+					[
+						"profile",
+						"investigation",
+						"personal",
+						"endSession",
+						"cancel",
+						"assign",
+						"revoke",
+					].includes(action)
+				) {
+					try {
+						sessionStorage.setItem("ap-saved", out.path);
+					} catch {
+						/* A blocked storage preference must not interrupt navigation. */
+					}
+				}
 				go(out.path);
 				return;
 			}
-			if (out.invite) setInvite(out.invite);
+			if (out.invite) {
+				setInvite(out.invite);
+			}
 
 			setNotice(
 				t(["setup", "sent"].includes(out.message) ? out.message : "done"),
@@ -333,6 +390,7 @@ export function Screen({
 		if (path === "reports" && data && "reports" in data && data.reports)
 			return (
 				<Reports
+					standalone
 					key={data.org}
 					organization={org?.name}
 					records={data.reports}
@@ -359,24 +417,75 @@ export function Screen({
 					</a>
 				</section>
 			);
-		if (path === "account")
+		if (path === "account" && "settings" in data && data.settings)
 			return (
 				<>
 					<h1>{t("account")}</h1>
-					<section className="accountBox">
-						<h2>{t("challenge")}</h2>
-						<p>{t(data.session.mfa ? "mfaSession" : "basicSession")}</p>
-						<div className="actions">
-							<a
-								className="primary"
-								href={data.session.mfa ? "/sign-in" : "/enroll"}
-							>
-								{t(data.session.mfa ? "login" : "enroll")}
-							</a>
-							<a href="/recover">{t("reset")}</a>
+					<div className="columns">
+						<section>
+							<h2>{t("fullName")}</h2>
+							<bdi>{data.settings.email}</bdi>
+							{form(
+								"personal",
+								input(
+									"display",
+									"text",
+									data.settings.display,
+									true,
+									"fullName",
+								),
+							)}
+							<p>{t("language")}</p>
+							{language}
+						</section>
+						<section className="accountBox">
+							<h2>{t("challenge")}</h2>
+							<p>{t(data.session.mfa ? "mfaSession" : "basicSession")}</p>
+							<div className="actions">
+								<a
+									className="primary"
+									href={data.session.mfa ? "/sign-in" : "/enroll"}
+								>
+									{t(data.session.mfa ? "login" : "enroll")}
+								</a>
+								<a href="/recover">{t("changeViaEmail")}</a>
+							</div>
+							{form("logout", null, "logout", true)}
+						</section>
+					</div>
+					<h2>{t("sessionsTitle")}</h2>
+					<p>
+						{t("sessionStep")}{" "}
+						<a href={data.session.mfa ? "/sign-in" : "/enroll"}>
+							{t(data.session.mfa ? "login" : "enroll")}
+						</a>
+					</p>
+					{data.settings.sessions.map((s) => (
+						<div key={s.id} className="member">
+							<time dateTime={s.touched}>
+								{new Date(s.touched).toLocaleString(lang, { timeZone: "UTC" })}
+							</time>
+							<span>{t(s.mfa ? "withFactor" : "withoutFactor")}</span>
+							{s.current ? (
+								<strong>{t("thisSession")}</strong>
+							) : (
+								data.session.mfa &&
+								data.session.fresh &&
+								form("endSession", hidden("target", s.id), "endSession", true)
+							)}
 						</div>
-						{form("logout", null, "logout", true)}
-					</section>
+					))}
+					{role && (
+						<>
+							<h2>{t("wallet")}</h2>
+							<WalletPanel
+								org={data.org}
+								linked={data.wallet}
+								trusted={data.trusted}
+								t={t}
+							/>
+						</>
+					)}
 				</>
 			);
 		if ("overview" in data && role)
@@ -565,16 +674,111 @@ export function Screen({
 								)}
 						</div>
 					)}
+					{v.tx_hash &&
+						"scan" in data &&
+						data.scan?.snapshot &&
+						role !== "distributor" && (
+							<a className="primary" href="#cases">
+								{t("investigation")}
+							</a>
+						)}
 					{v.tx_hash && "scan" in data && data.scan && (
-						<Evidence
-							key={`${data.org}:${v.id}`}
-							view={data.scan}
-							id={v.id}
-							org={data.org}
-							ledger={Number(v.ledger)}
-							reviewer={role === "reviewer"}
-							t={t}
-						/>
+						<>
+							<Evidence
+								key={`${data.org}:${v.id}`}
+								view={data.scan}
+								id={v.id}
+								org={data.org}
+								ledger={Number(v.ledger)}
+								reviewer={role === "reviewer"}
+								t={t}
+							/>
+							{role !== "distributor" && data.scan.snapshot && (
+								<section id="cases">
+									<h2>{t("investigation")}</h2>
+									<p>{t("caseInfo")}</p>
+									{role === "reviewer" &&
+										(() => {
+											const snapshot = data.scan.snapshot;
+											const rows = snapshot.report.rows;
+											const scheduled = new Set(rows.map((r) => r.destination));
+											const issues = rows
+												.filter((r) => r.status !== "matched" || r.wrongAsset)
+												.map((r) => ({
+													key: r.destination,
+													label: `${r.id} · ${t(r.status)} ${r.wrongAsset ? t("wrong") : ""}`,
+												}));
+											for (const key of new Set(
+												snapshot.operations.map((o) => o.destination),
+											))
+												if (!scheduled.has(key))
+													issues.push({ key, label: t("unlisted") });
+											return issues.length ? (
+												form(
+													"investigation",
+													<>
+														{hidden("snapshot", snapshot.id)}
+														<label>
+															{t("wallet")}
+															<select
+																name="destination"
+																defaultValue={query.issue}
+															>
+																{issues.map(({ key, label }) => (
+																	<option key={key} value={key}>
+																		{label} · {key}
+																	</option>
+																))}
+															</select>
+														</label>
+														<label>
+															{t("status")}
+															<select name="stage">
+																{["investigating", "reviewed", "openCase"].map(
+																	(stage) => (
+																		<option key={stage} value={stage}>
+																			{t(stage)}
+																		</option>
+																	),
+																)}
+															</select>
+														</label>
+														<label>
+															{t("caseNote")}
+															<textarea
+																dir="auto"
+																required
+																rows={4}
+																name="note"
+																maxLength={2000}
+															/>
+														</label>
+													</>,
+													"appendNote",
+												)
+											) : (
+												<p>{t("empty")}</p>
+											);
+										})()}
+									{data.notes.map((n) => (
+										<article key={n.id}>
+											<strong>{t(n.stage)}</strong> · #{n.cutoff} ·{" "}
+											{new Date(n.written).toLocaleString(lang, {
+												timeZone: "UTC",
+											})}{" "}
+											UTC{" "}
+											<small>
+												<bdi>{n.actor}</bdi>
+											</small>
+											<div>
+												<bdi>{n.issue}</bdi>
+											</div>
+											<p dir="auto">{n.body}</p>
+										</article>
+									))}
+								</section>
+							)}
+						</>
 					)}
 					{"reports" in data && data.reports && data.reports.length > 0 && (
 						<Reports
@@ -635,8 +839,9 @@ export function Screen({
 							)}
 							{invite && (
 								<output>
-									{t("token")}
+									{t("token")} · {t("inviteLife")}
 									<bdi dir="ltr">{invite}</bdi>
+									<a href="/team">{t("viewAll")}</a>
 								</output>
 							)}
 						</section>
@@ -656,34 +861,121 @@ export function Screen({
 					{data.team.members.map((m) => (
 						<div className="member" key={m.person}>
 							<bdi>{m.email}</bdi>
-							{form(
-								"assign",
+							{m.role === "owner" &&
+							data.team.members.filter((member) => member.role === "owner")
+								.length === 1 ? (
+								<strong>{t("lastOwner")}</strong>
+							) : (
 								<>
-									{hidden("target", m.person)}
-									{roles(m.role)}
-								</>,
-								"assign",
-								true,
+									{form(
+										"assign",
+										<>
+											{hidden("target", m.person)}
+											{roles(m.role)}
+											{hidden("previous", m.role)}
+										</>,
+										"assign",
+										true,
+									)}
+									{form("revoke", hidden("target", m.person), "revoke", true)}
+								</>
 							)}
-							{form("revoke", hidden("target", m.person), "revoke", true)}
 						</div>
 					))}
-					{data.team.invites.length > 0 && <h2>{t("invite")}</h2>}
+					<h2>{t("inviteList")}</h2>
+					{!data.team.invites.length && !invite && <p>{t("empty")}</p>}
 					{data.team.invites.map((i) => (
 						<div className="member" key={i.id}>
 							<bdi>{i.email}</bdi>
-							{t(i.role)} ·{" "}
+							{t(i.role)} · {t(i.expired ? "expiredInvite" : "expiresInvite")} ·{" "}
 							{new Date(i.expires).toLocaleString(lang, { timeZone: "UTC" })}{" "}
 							UTC
-							{form("cancel", hidden("target", i.id), "cancelInvite", true)}
+							{!i.expired &&
+								form("cancel", hidden("target", i.id), "cancelInvite", true)}
 						</div>
 					))}
+				</>
+			);
+		if ("cases" in data)
+			return (
+				<>
+					<h1>{t("investigation")}</h1>
+					<p>{t("caseInfo")}</p>
+					{!data.cases.length && <p>{t("empty")}</p>}
+					{data.cases.map((c) => (
+						<article className="member" key={`${c.campaign}:${c.issue}`}>
+							<a
+								href={`/campaigns/${c.campaign}?issue=${encodeURIComponent(c.issue)}#cases`}
+							>
+								{c.name} · #{c.cutoff}
+							</a>
+							<strong>
+								{t(c.status)} · {t(c.stage)}
+							</strong>
+							<bdi>{c.issue}</bdi>
+							{c.actor && (
+								<small>
+									<bdi>{c.actor}</bdi>
+								</small>
+							)}
+						</article>
+					))}
+					<div className="links">
+						{data.page > 0 && (
+							<a href={`?page=${data.page - 1}`}>{t("prevPage")}</a>
+						)}
+						{data.more && (
+							<a href={`?page=${data.page + 1}`}>{t("nextPage")}</a>
+						)}
+					</div>
 				</>
 			);
 		if ("events" in data)
 			return (
 				<>
 					<h1>{t("activity")}</h1>
+					<form className="filters">
+						<label>
+							{t("lookup")}
+							<input
+								type="search"
+								name="search"
+								maxLength={100}
+								defaultValue={query.search}
+							/>
+						</label>
+						<label>
+							{t("eventType")}
+							<select name="event" defaultValue={query.event}>
+								<option value="">{t("all")}</option>
+								{data.actions.map(({ action }) => (
+									<option key={action} value={action}>
+										{t(eventLabels[action] ?? action)}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							{t("eventDay")} (UTC)
+							<input type="date" name="day" defaultValue={query.day} />
+						</label>
+						<button type="submit">{t("search")}</button>
+						<a href="/activity">{t("all")}</a>
+					</form>
+					<div className="links">
+						{[data.page - 1, data.page + 1].map(
+							(n) =>
+								n >= 0 &&
+								(n < data.page || data.more) && (
+									<a
+										key={n}
+										href={`/activity?${new URLSearchParams({ ...query, page: String(n) })}`}
+									>
+										{t(n < data.page ? "prevPage" : "nextPage")}
+									</a>
+								),
+						)}
+					</div>
 					<Timeline events={data.events} t={t} lang={lang} full />
 				</>
 			);
@@ -806,6 +1098,9 @@ export function Screen({
 	);
 	return (
 		<>
+			<a className="skipMain" href="#main">
+				{t("skipMain")}
+			</a>
 			{data ? (
 				<Navigation
 					data={data}
@@ -880,6 +1175,8 @@ export function Screen({
 			)}
 			<div className={data ? "workShell" : undefined}>
 				<main
+					id="main"
+					tabIndex={-1}
 					className={
 						login
 							? "accessPage"
@@ -902,6 +1199,7 @@ export function Screen({
 						</div>
 					)}
 					{busy && <progress aria-label="Antipaying" />}
+					{saved && data && !notice && <output>{t("done")}</output>}
 					{view()}
 				</main>
 			</div>

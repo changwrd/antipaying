@@ -5,6 +5,32 @@ import { Icon, type Text } from "./marks";
 import { xlm } from "../../../packages/domain/src/validation";
 export const money = (s: string) => xlm(BigInt(s)).replace(/\.?0+$/, "");
 type Overview = Extract<Data, { overview: unknown }>["overview"];
+export const eventLabels: Record<string, string> = {
+	investigation: "investigation",
+	reportCreated: "reportCreated",
+	reportShared: "reportShared",
+	reportRevoked: "reportRevoked",
+	reportAccess: "reportAccess",
+	create: "createdOrg",
+	join: "joinedOrg",
+	draft: "savedDraft",
+	review: "sentReview",
+	confirmed: "confirmed",
+	submission_requested: "submissionRequested",
+	scan_queued: "scan_queued",
+	scan_complete: "scan_complete",
+	reconciled: "reconciled",
+	scan_failed: "scan_failed",
+	scan_incomplete: "scan_incomplete",
+	scan_cancelled: "scan_cancelled",
+	invite: "invited",
+	profile: "updatedOrg",
+	assign: "roleChanged",
+	revoke: "removed",
+	cancel: "cancelled",
+	wallet_verified: "proofSaved",
+	wallet_removed: "proofRemoved",
+};
 export function Timeline({
 	events,
 	t,
@@ -16,31 +42,6 @@ export function Timeline({
 	lang: string;
 	full?: boolean;
 }) {
-	const labels: Record<string, string> = {
-		reportCreated: "reportCreated",
-		reportShared: "reportShared",
-		reportRevoked: "reportRevoked",
-		reportAccess: "reportAccess",
-		create: "createdOrg",
-		join: "joinedOrg",
-		draft: "savedDraft",
-		review: "sentReview",
-		confirmed: "confirmed",
-		submission_requested: "submissionRequested",
-		scan_queued: "scan_queued",
-		scan_complete: "scan_complete",
-		reconciled: "reconciled",
-		scan_failed: "scan_failed",
-		scan_incomplete: "scan_incomplete",
-		scan_cancelled: "scan_cancelled",
-		invite: "invited",
-		profile: "updatedOrg",
-		assign: "roleChanged",
-		revoke: "removed",
-		cancel: "cancelled",
-		wallet_verified: "proofSaved",
-		wallet_removed: "proofRemoved",
-	};
 	return events.length ? (
 		<ol className="timeline">
 			{events.map((a) => (
@@ -55,7 +56,12 @@ export function Timeline({
 						}
 					/>
 					<div>
-						<strong>{t(labels[a.action] ?? "activity")}</strong>
+						<strong>{t(eventLabels[a.action] ?? "activity")}</strong>
+						{full && a.campaign && (
+							<a href={`/campaigns/${a.record}`}>
+								<bdi>{a.campaign}</bdi>
+							</a>
+						)}
 						<time dateTime={new Date(a.at).toISOString()}>
 							{new Date(a.at).toLocaleString(lang, {
 								dateStyle: "medium",
@@ -149,9 +155,14 @@ export function Dashboard({
 				))}
 			</section>
 			{role !== "distributor" && (
-				<a className="reportLink" href="/reports">
-					{t("reports")} ↗
-				</a>
+				<div className="links">
+					<a className="reportLink" href="/exceptions">
+						{t("investigation")}
+					</a>
+					<a className="reportLink" href="/reports">
+						{t("reports")} ↗
+					</a>
+				</div>
 			)}
 			<section className="counts">
 				{(

@@ -1,4 +1,5 @@
 import { walletChecks } from "./wallet.mjs";
+import { audit } from "./accessibility.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 export async function workspaceChecks(
@@ -21,6 +22,8 @@ export async function workspaceChecks(
 					"workspace",
 					"campaigns",
 					"activity",
+					"exceptions",
+					"reports",
 					"team",
 					"onboarding",
 					"account",
@@ -43,11 +46,31 @@ export async function workspaceChecks(
 			});
 			for (const route of routes) {
 				await page.goto(`${origin}/${route}`, { waitUntil: "networkidle" });
+				await audit(page, route, issues);
 				assert.equal(await page.locator(".primaryNav").count(), 1, route);
 				assert.equal(
 					await page.locator('.primaryNav a[href="/team"]').count(),
 					token === owner ? 1 : 0,
 				);
+				if (
+					route === "account" ||
+					route === "activity" ||
+					route === "exceptions"
+				) {
+					await page.locator(".skipMain").focus();
+					await page.keyboard.press("Enter");
+					assert.equal(await page.locator("main:focus").count(), 1);
+					if (route === "account")
+						assert.equal(
+							await page.locator("main input[name=display]").count(),
+							1,
+						);
+					if (route === "activity")
+						assert.equal(
+							await page.locator("main select[name=event]").count(),
+							1,
+						);
+				}
 				if (route === "workspace") {
 					assert.match(await page.locator(".balances").innerText(), /100 XLM/);
 					assert.equal(await page.locator(".balances strong").count(), 2);

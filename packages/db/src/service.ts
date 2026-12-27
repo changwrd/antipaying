@@ -133,20 +133,22 @@ export class Workspace {
 			email: string;
 			role: Role;
 			expires: string;
+			expired: boolean;
 		}>(
-			sql`select id,email,role,expires from invitations where used is null and expires>now()`,
+			sql`select id,email,role,expires,expires<=now() expired from invitations where used is null order by expires desc`,
 		);
 		return { members, invites, kind: profile?.kind };
 	}
-	async activity() {
+	async activity(search = "", event = "", day = "", page = 0) {
 		return this.q<{
 			id: string;
 			actor: string;
 			action: string;
 			at: string;
 			record: string;
+			campaign: string | null;
 		}>(
-			sql`select id,actor,action,at,record from audit_events order by at desc limit 100`,
+			sql`select a.id,a.actor,a.action,a.at,a.record,v.name campaign from audit_events a left join campaigns c on c.org=a.org and c.id=a.record left join plan_versions v on v.campaign=c.id and v.revision=c.revision where (${event}::text='' or a.action=${event}) and (${day}::text='' or (a.at at time zone 'UTC')::date=nullif(${day},'')::date) and strpos(lower(concat_ws(' ',a.actor,a.record,a.action,v.name)),lower(${search}::text))>0 order by a.at desc,a.id limit 51 offset ${page * 50}`,
 		);
 	}
 	async list(search = "", state = "", page = 0, until = "", oldest = false) {

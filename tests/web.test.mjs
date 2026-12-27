@@ -395,12 +395,43 @@ test("test-only injected sessions exercise production organization and upload en
 	const [snapshot] = await store.run(reviewer, org, (_, q) =>
 		reportList(q, id),
 	);
+	const note = {
+		action: "investigation",
+		org,
+		snapshot: snapshot.snapshot,
+		destination: plan.rows[0].destination,
+		stage: "reviewed",
+		note: "Private investigation text",
+	};
+	assert.equal(
+		(await post({ ...note, org: randomUUID() }, reviewerHeaders)).status,
+		409,
+	);
+	for (const who of [cookie, ownerHeaders])
+		assert.equal((await post(note, who)).status, 403);
+	assert.equal((await post(note, reviewerHeaders)).status, 200);
+	const scopedPage = async (route, who) =>
+		(await fetch(origin + route, { headers: { cookie: who } })).text();
+	assert.match(await scopedPage("/exceptions", reviewerHeaders), /Reviewed/);
+	assert.match(
+		await scopedPage(path, ownerHeaders),
+		/Private investigation text/,
+	);
+	assert.doesNotMatch(
+		await scopedPage(path, cookie),
+		/Private investigation text/,
+	);
+	assert.match(
+		await scopedPage("/activity?event=investigation", ownerHeaders),
+		/Exception review/,
+	);
 	const issue = { action: "report.issue", org, snapshot: snapshot.snapshot };
 	assert.equal((await post(issue, cookie)).status, 403);
 	assert.equal((await post(issue, ownerHeaders)).status, 403);
 	const created = await post(issue, reviewerHeaders);
 	assert.equal(created.status, 200);
 	const { bundle } = await created.json();
+	assert(!JSON.stringify(bundle).includes(note.note));
 	assert.equal(bundle.body.result.totals.credited, "123456789");
 	const listAction = { action: "report.originals" };
 	assert.equal((await post(listAction)).status, 401);

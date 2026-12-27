@@ -36,9 +36,10 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.10.3",
+    "jsqr": "1.4.0",
     "playwright-core": "1.66.0",
-    "typescript": "5.9.3",
-    "jsqr": "1.4.0"
+    "typescript": "5.9.3"
   },
   "type": "module",
   "overrides": {
