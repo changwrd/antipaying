@@ -61,7 +61,11 @@ function Findings({
 			<div className="liveTotals">
 				{Object.entries(totals).map(([key, value]) => (
 					<div key={key}>
-						<small>{t(key === "approved" ? "budget" : key)}</small>
+						<small>
+							{t(
+								key === "approved" ? "budget" : key === "sent" ? "sentX" : key,
+							)}
+						</small>
 						<bdi dir="ltr">{amount(value)} XLM</bdi>
 					</div>
 				))}

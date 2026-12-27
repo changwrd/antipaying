@@ -2,6 +2,17 @@ import { chromium } from "playwright-core";
 import { audit } from "./accessibility.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+const sentCaption = {
+	en: "Sent",
+	"zh-CN": "已发送",
+	es: "Enviado",
+	ar: "المرسل",
+	fr: "Envoyé",
+	he: "נשלח",
+	de: "Gesendet",
+	ko: "송금",
+	ja: "送金額",
+};
 export function guestChecks(origin) {
 	test("Guest archive, tab isolation, CSV, role walkthrough, recalculation and reset", async () => {
 		const browser = await chromium.launch({ channel: "chrome" });
@@ -56,6 +67,14 @@ export function guestChecks(origin) {
 				"en",
 			]) {
 				await language.selectOption(l);
+				const sentTile = page
+					.locator(".liveTotals > div")
+					.filter({ hasText: "870 XLM" });
+				assert.equal(
+					await sentTile.locator("small").textContent(),
+					sentCaption[l],
+					l,
+				);
 				assert.equal(
 					await page.locator("html").getAttribute("dir"),
 					["ar", "he"].includes(l) ? "rtl" : "ltr",

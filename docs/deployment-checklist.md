@@ -14,6 +14,6 @@ Use after an authorized release. Until then, keep the local links in [README](..
 - [ ] Add the confirmed live homepage, guest workspace and verification links at the top of both guides. Update the timed walkthrough links. Preserve a clearly labeled local fallback and check each link from GitHub’s rendered view.
 - [ ] Add the reviewed demo video link to both guides only after hosting and permission checks. Test playback while signed out, captions, audio, mobile viewing and any timestamps. Remove private data from frames, thumbnails, subtitles and audio.
 - [ ] Recheck the contract and transaction references against the dated archive. If history has expired, label that limitation and keep the original identifiers. Never substitute a newer deployment for historical evidence.
-- [ ] Confirm worker availability, operator hours, known UI limitations and tested release scope. Remove the guest caption warning only after verifying the correction.
+- [ ] Confirm worker availability, operator hours, known UI limitations and tested release scope. Check the Sent and Credited captions against the guest archive in all nine languages.
 - [ ] Refresh screenshots from public pages or disposable fixtures. Inspect full-resolution pixels, filenames and metadata for private details. Keep reports, QR tokens, wallet prompts and raw test output out of Git.
 - [ ] Render the two flowcharts and the sequence diagram, check image alt text, relative links and headings, rerun privacy screening, and review the staged diff before a separate publication decision.

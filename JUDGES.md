@@ -14,7 +14,7 @@ Links here point to **localhost**. From the repository root with [Node and npm i
 
 | Time | Perspective | What to try |
 | --- | --- | --- |
-| 0:00–0:25 | Reviewer | Open [Innovation Grants](http://localhost:3000/demo/workspace). Toggle **Exceptions only** and expand G03 and G04. Compare the two differences. The 870 XLM tile represents **Sent**. Its guest caption currently shows an unrelated email prompt. The [homepage preview](http://localhost:3000/#case) labels it correctly. |
+| 0:00–0:25 | Reviewer | Open [Innovation Grants](http://localhost:3000/demo/workspace). Toggle **Exceptions only** and expand G03 and G04. Compare the two differences. Compare **Sent** (870 XLM) with **Credited** (820 XLM) in the workspace and the [homepage preview](http://localhost:3000/#case). |
 | 0:25–0:50 | Distributor | Choose **New campaign**. Inspect the downloadable CSV or manual entry controls. Keep the prefilled sample for this run and choose **Save and preview**. |
 | 0:50–1:05 | Owner | Check the five amounts and budget. Choose **Simulate approval**. The sample locks locally without a signature or network submission. |
 | 1:05–1:40 | Reviewer | Inspect **Payout reconciliation**. Choose **Generate private report**, then **Verify report**. Change a digit in the demo JSON and check again. The browser detects a difference from the locked simulation. |

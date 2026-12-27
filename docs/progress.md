@@ -364,3 +364,9 @@ Validation commands were `node pilot/test.cjs`, `npm.cmd run check`, `npm.cmd ru
 Added the README, judge walkthrough, seven sanitized public-demo and disposable-fixture captures, and a post-hosting checklist. Read-only comparison of the repository archive with the completed scan confirmed the contract and transaction references and all four operations. Replaying the provisional case credited 820 of 1,000 XLM. Historical explorer availability depends on Testnet retention.
 
 `node pilot/test.cjs` and `npm.cmd run check` passed (68 regression tests and two independent hash vectors). Local documentation checks covered 92 references, 20 script names, three rendered Mermaid diagrams, public route responses and PNG metadata. The guest Sent caption issue remains documented for follow-up. No application or deployment changes.
+
+## Phase 4D.6 — Guest financial caption
+
+The guest Sent tile now uses `sentX` instead of the authentication notice `sent`. The guest browser test asserts the localized caption next to 870 XLM in all nine languages. The homepage, sample, dashboard, comparison, report and PDF review found no equivalent collision. Calculations and evidence are unchanged.
+
+`node pilot/test.cjs`, `npm.cmd run check` (68 tests and two vectors), `npm.cmd run build` and `$env:TEST_CHROME='1'; npm.cmd run test:e2e` (6 tests) passed. Local Chrome checks covered 14 internal destinations and anchors, Exit demo, and 19 homepage controls per locale. External explorer availability was outside this check.
