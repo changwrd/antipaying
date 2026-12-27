@@ -26,6 +26,8 @@ import {
 	HistoricalEvidence,
 	requireEpoch,
 } from "../../../../../packages/stellar/src/epoch";
+export const runtime = "nodejs";
+export const maxDuration = 120;
 const json = (value: unknown, status = 200) =>
 	NextResponse.json(value, {
 		status,

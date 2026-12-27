@@ -23,20 +23,39 @@ export function Evidence({
 		cp = latest?.checkpoint;
 	const active = latest?.state === "running" || latest?.state === "queued";
 	const router = useRouter();
+	const [paused, pause] = useState(false);
 	const [busy, setBusy] = useState(false),
 		[error, setError] = useState("");
 	const request = useRef("");
+	// biome-ignore lint/correctness/useExhaustiveDependencies: New jobs and completed pages restart the inactivity timeout.
 	useEffect(() => {
+		pause(false);
 		if (
 			!active &&
 			(!good?.id || good.blocked || good.id === view.snapshot?.job)
 		)
 			return;
+		// Abandoned demo tabs must not keep a sleeping database awake indefinitely.
 		const timer = setInterval(() => {
 			if (!document.hidden) router.refresh();
 		}, 5000);
-		return () => clearInterval(timer);
-	}, [active, router, good?.blocked, good?.id, view.snapshot?.job]);
+		const stop = setTimeout(() => {
+			clearInterval(timer);
+			pause(true);
+		}, 180000);
+		return () => {
+			clearInterval(timer);
+			clearTimeout(stop);
+		};
+	}, [
+		active,
+		latest?.id,
+		latest?.pages,
+		router,
+		good?.blocked,
+		good?.id,
+		view.snapshot?.job,
+	]);
 	async function start() {
 		if (busy) return;
 		setBusy(true);
@@ -91,6 +110,11 @@ export function Evidence({
 			<output aria-live="polite">
 				{error ? t(error) : latest ? t(`scan_${latest.state}`) : t("scanEmpty")}
 			</output>
+			{paused && (
+				<button type="button" onClick={() => router.refresh()}>
+					{t("scanRefresh")}
+				</button>
+			)}
 			{good?.blocked && <output>{t("snapshotBlocked")}</output>}
 			{cp && (
 				<p>

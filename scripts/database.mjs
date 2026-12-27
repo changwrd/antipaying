@@ -40,7 +40,7 @@ const connect = async (connectionString) => {
 	await db.connect();
 	return db;
 };
-async function migrate(db) {
+async function migrate(db, rollback = false) {
 	await db.query("begin");
 	try {
 		await db.query(
@@ -84,7 +84,13 @@ async function migrate(db) {
 			}
 			console.log("Verified migration", file);
 		}
-		await db.query("commit");
+		if (
+			(await db.query("select count(*)::int n from public.ap_migrations"))
+				.rows[0].n !== 13
+		)
+			throw Error("Unknown migration history");
+		await db.query(rollback ? "rollback" : "commit");
+		if (rollback) console.log("Migration rehearsal rolled back");
 	} catch (error) {
 		await db.query("rollback");
 		throw error;
@@ -92,9 +98,23 @@ async function migrate(db) {
 }
 if (mode === "migrate") {
 	if (!process.env.MIGRATION_URL) throw Error("Set MIGRATION_URL");
-	const db = await connect(process.env.MIGRATION_URL);
-	await migrate(db);
-	await db.end();
+	const { connection } = await import("../dist/packages/db/src/connection.js");
+	let db;
+	try {
+		const cfg = connection(process.env.MIGRATION_URL);
+		if (!cfg.ssl) throw Error("Managed TLS required");
+		db = new Client(cfg);
+		await db.connect();
+		await db.query("set lock_timeout='5s'; set statement_timeout='60s'");
+		await migrate(db, process.argv.includes("--rollback"));
+	} catch {
+		console.error(
+			"Migration blocked. Check direct TLS, database ownership, migration history and role privileges.",
+		);
+		process.exitCode = 1;
+	} finally {
+		await db?.end();
+	}
 } else {
 	const test = mode === "test";
 	const bin =
@@ -167,12 +187,38 @@ if (mode === "migrate") {
 		}
 	}
 
+	const tls = test && !drillFile && process.env.TEST_OPENSSL;
+	const sslArgs = [];
+	if (tls) {
+		execFileSync(
+			tls,
+			[
+				"req",
+				"-x509",
+				"-newkey",
+				"rsa:2048",
+				"-nodes",
+				"-days",
+				"1",
+				"-subj",
+				"/CN=localhost",
+				"-addext",
+				"subjectAltName=DNS:localhost",
+				"-keyout",
+				"server.key",
+				"-out",
+				"server.crt",
+			],
+			{ cwd: data, stdio: "ignore" },
+		);
+		sslArgs.push("-c", "ssl=on");
+	}
 	let proc;
 	if (!existsSync(join(data, "postmaster.pid"))) {
 		const log = openSync(join(dir, "postgres.log"), "a");
 		proc = spawn(
 			exe("postgres"),
-			["-D", data, "-h", "127.0.0.1", "-p", String(port)],
+			["-D", data, "-h", "127.0.0.1", "-p", String(port), ...sslArgs],
 			{ windowsHide: true, detached: !test, stdio: ["ignore", log, log] },
 		);
 		closeSync(log);
@@ -201,7 +247,18 @@ if (mode === "migrate") {
 		}
 		await db.end();
 		db = await connect(admin);
+		if (test && !drillFile) {
+			await migrate(db, true);
+			if ((await db.query("select to_regnamespace('ap') as ns")).rows[0].ns)
+				throw Error("Rehearsal persisted schema");
+		}
 		await migrate(db);
+		if (test && !drillFile) {
+			const password = token();
+			await db.query(`alter role ap_scan login password '${password}'`);
+			env.SCAN_DATABASE_URL = url("ap_scan", password, name);
+			if (tls) env.NODE_EXTRA_CA_CERTS = join(data, "server.crt");
+		}
 		if (drillFile) {
 			try {
 				const { drill } = await import("./recovery.mjs");

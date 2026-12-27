@@ -126,3 +126,7 @@ Use `npm.cmd run backup` and then `npm.cmd run drill -- private/backups/<uuid>.a
 ### Dedicated payment sources and worker health
 
 Migration 012 requires the submitting distributor to verify the exact source wallet in that organization before freezing a campaign. Use one new classic Testnet source per campaign. A frozen source remains reserved even if the wallet is disconnected. Owners approve independently. Stop legacy workers before upgrading. Compile with `npm.cmd run check`, start `npm.cmd run worker`, then run `npm.cmd run worker:health` in another terminal. The check reads local process status and aggregate queue counts only. See `docs/recovery.md` for lease recovery, quarantine and reviewer rescans.
+
+## Supervised zero-cost Testnet pilot
+
+Read [the deployment runbook](docs/zero-cost-demo.md) before connecting any host. Use `npm run db:rehearse` in the isolated release environment to execute the migration transaction and roll it back. `npm run db:migrate` is the separate write step for an authorized target. `npm run db:access` checks the three runtime credentials over verified TLS in a restricted shell. Run `npm run build` from the repository root before `npm run worker:batch` in a worker-only environment. Repeat batches on demand until the authorized scan and snapshot have actually finished. Never expose a worker trigger or database credentials to the browser.

@@ -1,3 +1,4 @@
+import { runtimeConnection } from "./connection.js";
 import { createHash, randomBytes } from "node:crypto";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -232,20 +233,25 @@ export class Store {
 	readonly identity: Pool;
 	constructor(url: string, identityUrl: string, max = 5) {
 		if (!url || !identityUrl || url === identityUrl) throw new Denied(503);
+		const appConfig = runtimeConnection(url, "ap_app"),
+			identityConfig = runtimeConnection(identityUrl, "ap_identity");
 		if (
-			new URL(url).username !== "ap_app" ||
-			new URL(identityUrl).username !== "ap_identity"
+			new URL(url).host !== new URL(identityUrl).host ||
+			new URL(url).pathname !== new URL(identityUrl).pathname
 		)
 			throw new Denied(503);
-		const connect = (connectionString: string) =>
+		const connect = (config: typeof appConfig) =>
 			new Pool({
-				connectionString,
+				...config,
 				max,
-				connectionTimeoutMillis: 5000,
+				idleTimeoutMillis: 10000,
+				allowExitOnIdle: true,
 				options: "-c search_path=ap,pg_catalog -c statement_timeout=10000",
 			});
-		this.pool = connect(url);
-		this.identity = connect(identityUrl);
+		this.pool = connect(appConfig);
+		this.identity = connect(identityConfig);
+		for (const pool of [this.pool, this.identity])
+			pool.on("error", () => console.error("database.connection_lost"));
 	}
 	async close() {
 		await Promise.all([this.pool.end(), this.identity.end()]);

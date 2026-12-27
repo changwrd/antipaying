@@ -16,18 +16,20 @@ export default async function Layout({
 }: {
 	children: React.ReactNode;
 }) {
+	const origin = reportOrigin(
+		process.env.REPORT_ORIGIN ?? process.env.APP_ORIGIN,
+		process.env.NODE_ENV === "production",
+	);
+	if (
+		process.env.VERCEL === "1" &&
+		(!origin || !reportOrigin(process.env.APP_ORIGIN, true))
+	)
+		throw Error("Canonical HTTPS origins required");
 	const value = (await cookies()).get("language")?.value as Locale;
 	const lang = locales.includes(value) ? value : "en";
 	return (
 		<html lang={lang} dir={direction(lang)}>
-			<body
-				data-report-origin={reportOrigin(
-					process.env.REPORT_ORIGIN ?? process.env.APP_ORIGIN,
-					process.env.NODE_ENV === "production",
-				)}
-			>
-				{children}
-			</body>
+			<body data-report-origin={origin}>{children}</body>
 		</html>
 	);
 }

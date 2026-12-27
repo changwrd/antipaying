@@ -10,6 +10,7 @@ export function store() {
 	current ??= new Store(
 		process.env.DATABASE_URL || "",
 		process.env.IDENTITY_DATABASE_URL || "",
+		process.env.VERCEL === "1" ? 2 : 5,
 	);
 	return current;
 }

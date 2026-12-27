@@ -22,12 +22,15 @@
     "lint": "biome lint apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
     "format": "biome format --write apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
     "format:check": "biome format apps/web/app apps/web/lib apps/web/proxy.ts packages tests scripts",
-    "test": "tsc && node --test dist/tests/domain.test.js dist/tests/auth.test.js dist/tests/stellar.test.js dist/tests/payments.test.js tests/recovery.test.mjs && node scripts/vector.mjs",
+    "test": "tsc && node --test dist/tests/domain.test.js dist/tests/auth.test.js dist/tests/stellar.test.js dist/tests/payments.test.js tests/recovery.test.mjs tests/hosting.test.mjs && node scripts/vector.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "test:stellar": "tsc && node scripts/testnet.mjs",
     "test:db": "tsc && node scripts/database.mjs test",
     "db:dev": "node scripts/database.mjs dev",
-    "db:migrate": "node scripts/database.mjs migrate",
+    "db:migrate": "tsc && node scripts/database.mjs migrate",
+    "db:rehearse": "tsc && node scripts/database.mjs migrate --rollback",
+    "db:access": "tsc && node scripts/access.mjs",
+    "worker:batch": "node apps/worker/run.mjs --once",
     "test:e2e": "node scripts/database.mjs test --http"
   },
   "devDependencies": {

@@ -14,6 +14,8 @@ export const scanMessages = {
 		"Scan payments|扫描付款|Buscar pagos|فحص المدفوعات|Analyser les paiements|סריקת תשלומים|Zahlungen prüfen|지급 내역 조회|支払いをスキャン",
 	scanEmpty:
 		"No scans yet|尚未扫描|Sin búsquedas|لم يتم الفحص بعد|Aucune analyse|טרם בוצעה סריקה|Noch keine Prüfung|아직 조회하지 않음|未スキャン",
+	scanRefresh:
+		"Auto-refresh paused. Check progress|自动刷新已暂停。查看进度|Actualización automática en pausa. Consultar progreso|توقف التحديث التلقائي مؤقتًا. تحقق من التقدم|Actualisation automatique en pause. Voir la progression|הרענון האוטומטי מושהה. בדיקת התקדמות|Automatische Aktualisierung pausiert. Fortschritt prüfen|자동 새로고침이 일시 중지되었습니다. 진행 상황 확인|自動更新を一時停止しました。進捗を確認",
 	scan_queued:
 		"Payment scan queued|付款扫描已排队|Búsqueda en cola|الفحص في الانتظار|Analyse en attente|הסריקה בתור|Prüfung vorgemerkt|조회 대기 중|スキャン待機中",
 	scan_running:

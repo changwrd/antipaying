@@ -993,3 +993,57 @@ test("Settings isolate session handles and enforce recent MFA", async () => {
 	await assert.rejects(settings(second));
 	assert.equal((await settings(u.token)).sessions.length, 1);
 });
+
+test("runtime access checks enforce least privilege on all three logins", async () => {
+	const { assertAccess, runtimeConnection } = await import(
+		"../dist/packages/db/src/connection.js"
+	);
+	const { Pool } = await import("pg");
+	for (const [role, url] of [
+		["ap_app", process.env.DATABASE_URL],
+		["ap_identity", process.env.IDENTITY_DATABASE_URL],
+		["ap_scan", process.env.SCAN_DATABASE_URL],
+	]) {
+		const target = process.env.TEST_OPENSSL
+			? `${url.replace("127.0.0.1", "localhost")}?sslmode=verify-full`
+			: url;
+		const pool = new Pool(runtimeConnection(target, role));
+		try {
+			const client = await pool.connect();
+			try {
+				await assertAccess(client, role);
+				await assert.rejects(
+					assertAccess(client, role === "ap_scan" ? "ap_app" : "ap_scan"),
+				);
+				if (process.env.TEST_OPENSSL)
+					assert.equal(
+						(
+							await client.query(
+								"select ssl from pg_stat_ssl where pid=pg_backend_pid()",
+							)
+						).rows[0].ssl,
+						true,
+					);
+			} finally {
+				client.release();
+			}
+		} finally {
+			await pool.end();
+		}
+	}
+	await db.query("begin");
+	try {
+		await db.query("alter role ap_app bypassrls");
+		const client = new Client({ connectionString: process.env.DATABASE_URL });
+		await client.connect();
+		try {
+			await db.query("commit");
+			await assert.rejects(assertAccess(client, "ap_app"));
+		} finally {
+			await client.end();
+		}
+	} finally {
+		await db.query("rollback");
+		await db.query("alter role ap_app nobypassrls");
+	}
+});
