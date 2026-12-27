@@ -14,6 +14,7 @@
     "backup": "node scripts/backup.mjs",
     "drill": "tsc && node scripts/database.mjs test --drill",
     "verify": "node apps/verifier/run.mjs",
+    "worker:health": "node --env-file=private/dev/scan.env apps/worker/run.mjs --health",
     "worker": "node --env-file=private/dev/scan.env apps/worker/run.mjs",
     "dev": "next dev apps/web --webpack -H localhost",
     "build": "tsc && next build apps/web --webpack",

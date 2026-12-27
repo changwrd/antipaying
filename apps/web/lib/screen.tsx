@@ -120,15 +120,17 @@ export function Screen({
 			const out = await res.json();
 			if (!res.ok) {
 				const key =
-					action === "join" && [401, 403, 409, 422].includes(res.status)
-						? "joinFailed"
-						: action === "invite" && res.status === 409
-							? "checkMember"
-							: [401, 403, 404].includes(res.status)
-								? "denied"
-								: res.status === 503
-									? "error"
-									: "invalid";
+					action === "review" && res.status === 409
+						? "sourceRequired"
+						: action === "join" && [401, 403, 409, 422].includes(res.status)
+							? "joinFailed"
+							: action === "invite" && res.status === 409
+								? "checkMember"
+								: [401, 403, 404].includes(res.status)
+									? "denied"
+									: res.status === 503
+										? "error"
+										: "invalid";
 				setNotice(
 					[
 						res.status,
@@ -306,6 +308,7 @@ export function Screen({
 			{hidden("revision", v?.revision || 0)}
 			{input("name", "text", v?.name, true, "planName")}
 			{input("sender", "text", v?.sender)}
+			<small>{t("sourceRequired")}</small>
 			<div className="grid gap-4 sm:grid-cols-2">
 				{input("budget", "text", v ? money(v.budget) : "")}
 				{input(

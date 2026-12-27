@@ -122,3 +122,7 @@ npm run verify -- report.json testnet CONTRACT_ID OWNER_ADDRESS WASM_SHA256 EXPE
 ## Local recovery and Testnet history
 
 Use `npm.cmd run backup` and then `npm.cmd run drill -- private/backups/<uuid>.apbak` with the generated filename. See [recovery procedures](docs/recovery.md) for Windows key escrow, restore boundaries and Testnet history warnings. The drill has no live restore target.
+
+### Dedicated payment sources and worker health
+
+Migration 012 requires the submitting distributor to verify the exact source wallet in that organization before freezing a campaign. Use one new classic Testnet source per campaign. A frozen source remains reserved even if the wallet is disconnected. Owners approve independently. Stop legacy workers before upgrading. Compile with `npm.cmd run check`, start `npm.cmd run worker`, then run `npm.cmd run worker:health` in another terminal. The check reads local process status and aggregate queue counts only. See `docs/recovery.md` for lease recovery, quarantine and reviewer rescans.

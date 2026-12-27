@@ -161,6 +161,12 @@ test("missing trust blocks submission, concurrent freeze has one winner", async 
 		process.env.IDENTITY_DATABASE_URL,
 	);
 	try {
+		await assert.rejects(submit(store));
+		await store.run(writer.token, a, (_, q) =>
+			q(
+				sql`insert into wallet_proofs(org,person,address) values(tenant(),actor(),${plan.sender})`,
+			),
+		);
 		const result = await Promise.allSettled([submit(store), submit(second)]);
 		assert.equal(
 			result.filter((x) => x.status === "fulfilled").length,
@@ -712,6 +718,83 @@ test("reviewer scan leases survive restart, isolate evidence and reject stale or
 	);
 	assert.equal((await view()).good.id, job);
 	await request(randomUUID());
+	const outage = await take();
+	let retryJob = outage;
+	for (let i = 1; i <= 4; i++) {
+		await save(retryJob, "retry");
+		if (i < 4) {
+			const retry = (
+				await db.query(
+					"select failures,run_after>clock_timestamp() waiting from ap.scan_jobs where id=$1",
+					[outage.id],
+				)
+			).rows[0];
+			assert.deepEqual(retry, { failures: i, waiting: true });
+			assert.equal(await take(), null);
+			await db.query("update ap.scan_jobs set run_after=now() where id=$1", [
+				outage.id,
+			]);
+			retryJob = await take();
+			assert.notEqual(retryJob.lease, outage.lease);
+		}
+	}
+	assert.equal((await view()).latest.state, "incomplete");
+	assert.equal((await view()).snapshot.job, job);
+	await request(randomUUID());
+	const stalled = await take();
+	await save(stalled, "complete", [op]);
+	const workers = new Pool({
+		connectionString: url,
+		options: "-c role=ap_scan",
+	});
+	try {
+		const claim = async () =>
+			(await workers.query("select ap.snapshot_input() item")).rows[0].item;
+		const claims = (await Promise.all([claim(), claim()])).filter(Boolean);
+		assert.equal(claims.length, 1);
+		const original = claims[0];
+		assert.equal(original.job, stalled.id);
+		await db.query(
+			"update ap.scan_jobs set snapshot_until=now()-interval '1 second' where id=$1",
+			[stalled.id],
+		);
+		const replacement = await claim();
+		assert.notEqual(replacement.token, original.token);
+		const fail = (lease) =>
+			workers.query("select ap.settle_snapshot($1,$2,null)", [
+				lease.job,
+				lease.token,
+			]);
+		await assert.rejects(fail(original));
+		await fail(replacement);
+		assert.equal(await claim(), null);
+		await assert.rejects(
+			workers.query("select ap.save_snapshot($1,null)", [stalled.id]),
+		);
+		for (let attempt = 3; attempt <= 4; attempt++) {
+			await db.query(
+				"update ap.scan_jobs set snapshot_after=now() where id=$1",
+				[stalled.id],
+			);
+			await fail(await claim());
+		}
+		assert.equal((await view()).good.blocked, true);
+		assert.equal(
+			(await workers.query("select ap.worker_health() h")).rows[0].h
+				.quarantined,
+			1,
+		);
+		await request(randomUUID());
+		const fresh = await take();
+		await save(fresh, "complete", [op]);
+		assert.equal(await snapshotStep(workers), true);
+		assert.equal((await view()).snapshot.job, fresh.id);
+		assert.equal((await view()).snapshot.report.totals.credited, "1");
+		assert.equal(await claim(), null);
+	} finally {
+		await workers.end();
+	}
+	await request(randomUUID());
 	const abandoned = await take();
 	await store.run(owner.token, a, (w) =>
 		w.manage("revoke", reviewer.id, null, null, null),
@@ -776,4 +859,71 @@ test("membership revocation invalidates concurrent sign-in and both active sessi
 	await assert.rejects(read(peer, ""));
 	await assert.rejects(read({ token }, ""));
 	await assert.rejects(store.issue(peer.id, peer.email, true, version));
+});
+test("competing verified distributors in separate tenants cannot share a frozen sender", async () => {
+	const { StrKey } = await import("@stellar/stellar-sdk");
+	const sender = StrKey.encodeEd25519PublicKey(Buffer.alloc(32, 71));
+	const make = async (name) => {
+		const lead = await user(`${name}lead`);
+		const member = await user(`${name}member`);
+		const org = await store.create(lead.token, name, "fund", "lead");
+		await store.join(
+			member.token,
+			await store.run(lead.token, org, (w) =>
+				w.manage("invite", null, member.email, null, "distributor"),
+			),
+		);
+		await db.query(
+			"update ap.organizations set trusted_owner=$1,contract=$2 where id=$3",
+			[plan.owner, plan.contractId, org],
+		);
+		const run = (fn) => store.run(member.token, org, fn);
+		const campaign = await run((w) => w.save({ ...draft, sender }));
+		await run((_, q) =>
+			q(
+				sql`insert into wallet_proofs(org,person,address) values(tenant(),actor(),${sender})`,
+			),
+		);
+		return {
+			campaign,
+			run,
+			freeze: (connection = store) =>
+				connection.run(member.token, org, (w) => w.submit(campaign, 1)),
+		};
+	};
+	const tenants = [await make("east"), await make("west")];
+	const second = new Store(
+		process.env.DATABASE_URL,
+		process.env.IDENTITY_DATABASE_URL,
+	);
+	let results;
+	try {
+		results = await Promise.allSettled([
+			tenants[0].freeze(),
+			tenants[1].freeze(second),
+		]);
+	} finally {
+		await second.close();
+	}
+	assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+	const winner = tenants[results.findIndex((r) => r.status === "fulfilled")],
+		loser = tenants.find((t) => t !== winner);
+	assert.equal(
+		(await loser.run((w) => w.detail(loser.campaign))).version.state,
+		"draft",
+	);
+	assert.equal(
+		(
+			await loser.run((_, q) =>
+				q(sql`select campaign from frozen where campaign=${winner.campaign}`),
+			)
+		).length,
+		0,
+	);
+	await assert.rejects(
+		winner.run((w) => w.save({ ...draft, id: winner.campaign, revision: 1 })),
+	);
+	await winner.run((_, q) => q(sql`delete from wallet_proofs`));
+	await assert.rejects(loser.freeze());
+	await assert.rejects(loser.run((_, q) => q(sql`select worker_health()`)));
 });

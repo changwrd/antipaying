@@ -78,6 +78,8 @@ export async function scanStep(pool: Pool, config: string) {
 			outcome = "retry";
 		else outcome = "failed";
 	}
+	if (outcome === "retry" || outcome === "gap" || outcome === "failed")
+		console.warn("worker.scan", { outcome });
 	await pool.query("select ap.save_scan($1,$2,$3,$4,$5)", [
 		job.id,
 		job.lease,
@@ -100,11 +102,12 @@ export async function scanView(q: Query, campaign: string, page = 0) {
 		sql`select id,state,finished,pages,checkpoint,actor=actor() mine from scan_jobs where campaign=${campaign} order by started desc limit 1`,
 	);
 	const [good] = await q<{
+		blocked: boolean;
 		finished: string;
 		checkpoint: Checkpoint;
 		id: string;
 	}>(
-		sql`select id,finished,checkpoint from scan_jobs where campaign=${campaign} and state='complete' order by finished desc limit 1`,
+		sql`select id,finished,checkpoint,snapshot_attempts=4 and (snapshot_until is null or snapshot_until<=now()) and not exists(select from snapshots where job=scan_jobs.id and engine='stroops-v1') blocked from scan_jobs where campaign=${campaign} and state='complete' order by finished desc limit 1`,
 	);
 	const rows = latest
 		? await q<{ evidence: Payment; total: number }>(

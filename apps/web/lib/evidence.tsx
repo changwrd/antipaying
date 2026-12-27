@@ -27,12 +27,16 @@ export function Evidence({
 		[error, setError] = useState("");
 	const request = useRef("");
 	useEffect(() => {
-		if (!active && (!good?.id || good.id === view.snapshot?.job)) return;
+		if (
+			!active &&
+			(!good?.id || good.blocked || good.id === view.snapshot?.job)
+		)
+			return;
 		const timer = setInterval(() => {
 			if (!document.hidden) router.refresh();
 		}, 5000);
 		return () => clearInterval(timer);
-	}, [active, router, good?.id, view.snapshot?.job]);
+	}, [active, router, good?.blocked, good?.id, view.snapshot?.job]);
 	async function start() {
 		if (busy) return;
 		setBusy(true);
@@ -87,6 +91,7 @@ export function Evidence({
 			<output aria-live="polite">
 				{error ? t(error) : latest ? t(`scan_${latest.state}`) : t("scanEmpty")}
 			</output>
+			{good?.blocked && <output>{t("snapshotBlocked")}</output>}
 			{cp && (
 				<p>
 					{t("coverageLabel")}{" "}

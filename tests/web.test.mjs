@@ -212,6 +212,13 @@ test("test-only injected sessions exercise production organization and upload en
 	const id = path.split("/").pop();
 	const review = { action: "review", org, id, revision: "1" };
 	assert.equal((await post(review, ownerHeaders)).status, 403);
+	assert.equal((await post(review, cookie)).status, 409);
+	await store.run(writer, org, async (_, q) => {
+		const { sql } = await import("drizzle-orm");
+		await q(
+			sql`insert into wallet_proofs(org,person,address) values(tenant(),actor(),${plan.sender})`,
+		);
+	});
 	assert.equal((await post(review, cookie)).status, 200);
 	assert.equal((await post(review, cookie)).status, 409);
 	const attempt = { action: "approval.prepare", org, id };

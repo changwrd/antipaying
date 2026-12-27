@@ -68,23 +68,31 @@ export async function calculateSnapshot(input: Input): Promise<Report> {
 	return report;
 }
 export async function snapshotStep(pool: Pool) {
-	const client = await pool.connect();
+	// Claim commits before loading or calculating, so even a process crash consumes a bounded attempt.
+	const claim = (
+		await pool.query<{ input: { job: string; token: string } | null }>(
+			"select ap.snapshot_input() input",
+		)
+	).rows[0]?.input;
+	if (!claim) return false;
+	const args = [claim.job, claim.token];
 	try {
-		await client.query("begin");
-		const input: Input | null = (
-			await client.query("select ap.snapshot_input() input")
-		).rows[0].input;
-		if (input)
-			await client.query("select ap.save_snapshot($1,$2)", [
-				input.job,
-				await calculateSnapshot(input),
-			]);
-		await client.query("commit");
-		return !!input;
+		const input = (
+			await pool.query<{ input: Input }>(
+				"select ap.snapshot_data($1,$2) input",
+				args,
+			)
+		).rows[0]?.input;
+		if (!input || input.job !== claim.job)
+			throw Error("Snapshot input unavailable");
+		const report = await calculateSnapshot(input);
+		await pool.query("select ap.settle_snapshot($1,$2,$3)", [...args, report]);
+		return true;
 	} catch (error) {
-		await client.query("rollback");
+		// A lost acknowledgment or database outage leaves only the original lease eligible for cleanup.
+		await pool
+			.query("select ap.settle_snapshot($1,$2,null)", args)
+			.catch(() => console.warn("worker.snapshot_lease_unavailable"));
 		throw error;
-	} finally {
-		client.release();
 	}
 }
