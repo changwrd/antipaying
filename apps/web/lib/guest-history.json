@@ -1,0 +1,57 @@
+{
+	"contract": "CDGS4G6GHAX34U5A3KO7I52ZWZWYHYURFXQZIX5BMQG7PQYTMCFUWML6",
+	"transaction": "412854d66028857c0b8ffa79184eb194e7a53d910ce52c57f76eba7bb77d39e3",
+	"digest": "c6d5f4f56e3b3d8c14d011aa4f526d4f6f109ea1b9121c386a40127c858e5823",
+	"approval": {
+		"sequence": 6420897,
+		"hash": "de90772449352932b47003c0ae0e37dd743e06fdc98a37c680afdba16fa1e356",
+		"closedAt": "2026-12-24T16:02:24.000Z"
+	},
+	"cutoff": {
+		"sequence": 6434511,
+		"hash": "d01d10f133a7259554ee65d5a956bded81da6b0f29ccf75c15cd53ec31dd7f18",
+		"closedAt": "2026-12-25T10:56:54.000Z"
+	},
+	"deadline": "2026-12-31T23:59:00.000Z",
+	"amounts": [
+		"3000000000",
+		"2500000000",
+		"2000000000",
+		"1500000000",
+		"1000000000"
+	],
+	"operations": [
+		{
+			"id": "27635958476222465",
+			"tx": "709dfdbaed5b851e49c6e2fa7b885d7e42a99c1ed1fbbd81aa40beefa391ca04",
+			"ledger": 6434498,
+			"closedAt": "2026-12-25T10:55:49.000Z",
+			"amountStroops": "3000000000",
+			"index": 0
+		},
+		{
+			"id": "27635958476222466",
+			"tx": "709dfdbaed5b851e49c6e2fa7b885d7e42a99c1ed1fbbd81aa40beefa391ca04",
+			"ledger": 6434498,
+			"closedAt": "2026-12-25T10:55:49.000Z",
+			"amountStroops": "2500000000",
+			"index": 1
+		},
+		{
+			"id": "27635958476222467",
+			"tx": "709dfdbaed5b851e49c6e2fa7b885d7e42a99c1ed1fbbd81aa40beefa391ca04",
+			"ledger": 6434498,
+			"closedAt": "2026-12-25T10:55:49.000Z",
+			"amountStroops": "1200000000",
+			"index": 2
+		},
+		{
+			"id": "27635958476222468",
+			"tx": "709dfdbaed5b851e49c6e2fa7b885d7e42a99c1ed1fbbd81aa40beefa391ca04",
+			"ledger": 6434498,
+			"closedAt": "2026-12-25T10:55:49.000Z",
+			"amountStroops": "2000000000",
+			"index": 3
+		}
+	]
+}

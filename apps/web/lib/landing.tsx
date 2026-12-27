@@ -50,9 +50,9 @@ export function Landing({ t, children }: { t: Text; children: ReactNode }) {
 					<a className="btn" href="/register">
 						{t("start")} <Icon name="arrow" />
 					</a>
-					<a className="btn plain" href="/demo">
+					<a className="btn plain" href="/demo/workspace">
 						<Icon name="play" />
-						{t("explore")}
+						{t("guestExplore")}
 					</a>
 				</div>
 				<small>{t("scope")}</small>

@@ -291,6 +291,9 @@ export function Sample({
 				<Icon name="back" />
 				{t("home")}
 			</a>
+			<a className="btn" href="/demo/workspace">
+				{t("guestExplore")}
+			</a>
 			<div className="between auditTitle">
 				<div className="titleGroup">
 					<h1>{t("sampleTitle")}</h1>

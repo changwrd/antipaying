@@ -16,7 +16,9 @@ export const languages = [
 ];
 import { reportMessages } from "./report-messages";
 import { scanMessages } from "./scan-messages";
+import { guestMessages } from "./guest-messages";
 const rows = {
+	...guestMessages,
 	joinPolicy:
 		"Reviewer and Distributor invitations do not require MFA. Owners must sign in with MFA within 10 minutes before joining.|审核员和分发员接受邀请无需多重验证。所有者须在加入前 10 分钟内通过多重验证登录。|Revisores y distribuidores pueden aceptar sin MFA. Los propietarios deben iniciar sesión con MFA en los 10 minutos previos.|لا يتطلب قبول دعوة المراجع أو الموزع تحققًا متعدد العوامل. على المالك تسجيل الدخول بهذا التحقق خلال الدقائق العشر السابقة للانضمام.|Les réviseurs et distributeurs peuvent accepter sans MFA. Les propriétaires doivent se connecter avec MFA dans les 10 minutes précédant l’adhésion.|קבלת הזמנה כבודק או כמפיץ אינה דורשת אימות רב־שלבי. הבעלים חייבים להיכנס עם אימות רב־שלבי בעשר הדקות שלפני ההצטרפות.|Prüfer und Verteiler können ohne MFA beitreten. Eigentümer müssen sich in den 10 Minuten davor mit MFA anmelden.|검토자와 배포자는 MFA 없이 초대를 수락할 수 있습니다. 소유자는 가입 전 10분 이내에 MFA로 로그인해야 합니다.|レビュアーと配布担当者は MFA なしで招待を承諾できます。所有者は参加前の10分以内に MFA でログインしてください。",
 	joinFailed:

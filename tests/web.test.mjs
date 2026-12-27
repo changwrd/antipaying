@@ -1,6 +1,7 @@
 import { capturePage } from "./e2e/capture.mjs";
 import { Keypair, Networks } from "@stellar/stellar-sdk";
 import { workspaceChecks } from "./e2e/workspace.mjs";
+import { guestChecks } from "./e2e/guest.mjs";
 import { refinement } from "./e2e/refinement.mjs";
 import { Client } from "pg";
 import { browserChecks } from "./e2e/browser.mjs";
@@ -689,4 +690,7 @@ test("test-only injected sessions exercise production organization and upload en
 
 if (process.env.TEST_CHROME === "1") browserChecks(origin);
 
-if (process.env.TEST_CHROME === "1") refinement(origin);
+if (process.env.TEST_CHROME === "1") {
+	refinement(origin);
+	guestChecks(origin);
+}
