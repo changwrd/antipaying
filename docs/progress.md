@@ -413,3 +413,7 @@ This supersedes the preflight stop above. The authenticated archive still matche
 `node private/neon-rotated/persist46.mjs preflight` passed. `node private/neon-rotated/persist46.mjs apply` verified clean staging, committed migrations 001 through 013 exactly once and independently verified the [committed baseline](migrations.md). All connections succeeded on the first attempt. All runtime roles remain NOLOGIN. No data was copied. No credentials changed. Neon behavioral tests remain subject to separate authorization.
 
 `node pilot/test.cjs` passed. `npm.cmd run check` passed type checks, lint, formatting, 73/73 tests and two independent vectors. `npm.cmd run test:db` with TEST_OPENSSL passed 20/20 disposable database tests. No skips.
+
+## Repository attribution and guest access
+
+The README and judges’ guide now link to the hosted guest walkthrough and verifier while retaining the local development path. Hosted authenticated workspaces await activation. The README credits Mujeeb Adewale for product design and development and identifies OpenAI Codex as the AI assistant. The original 14 commits retain their local placeholder authorship. Future commits in this checkout use the repository owner’s GitHub noreply identity.

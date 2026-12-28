@@ -1,6 +1,10 @@
 # Antipaying · Stellar Hacks Full Orbit
 
-**Every payout accounted for.** [Guest workspace](http://localhost:3000/demo/workspace) · [Verify a report](http://localhost:3000/verify) · [Architecture](README.md#architecture)
+**Every payout accounted for.**
+
+**[Live application](https://antipaying.vercel.app) · [Guest workspace](https://antipaying.vercel.app/demo/workspace) · [Verify a report](https://antipaying.vercel.app/verify)**
+
+Start in the public guest workspace. The historical Testnet case opens immediately. You can simulate all three roles without signing in. Hosted authentication and organization workspaces await activation. See the [architecture](README.md#architecture) for the full workflow.
 
 ## In 30 seconds
 
@@ -21,17 +25,19 @@ Antipaying lets grant teams, prize organizers and independent reviewers catch th
 
 ## Two-minute walkthrough
 
-Links here point to **localhost**. From the repository root with [Node and npm installed](README.md#run-locally), run `npm ci` once and `npm run dev`. Open the guest workspace after the server starts. No account, MFA, wallet, database, email or transaction is needed for this tour.
+Open the [live guest workspace](https://antipaying.vercel.app/demo/workspace). No account, MFA, wallet, database setup, email or transaction is needed for this tour.
+
+**Local option.** With [Node and npm installed](README.md#run-locally), run `npm ci` once and `npm run dev` from the repository root. Open the [local workspace](http://localhost:3000/demo/workspace) or [local verifier](http://localhost:3000/verify).
 
 | Time | Perspective | What to try |
 | --- | --- | --- |
-| 0:00–0:25 | Reviewer | Open [Innovation Grants](http://localhost:3000/demo/workspace). Toggle **Exceptions only** and expand G03 and G04. Compare the two differences. Compare **Sent** (870 XLM) with **Credited** (820 XLM) in the workspace and the [homepage preview](http://localhost:3000/#case). |
+| 0:00–0:25 | Reviewer | Open [Innovation Grants](https://antipaying.vercel.app/demo/workspace). Toggle **Exceptions only** and expand G03 and G04. Compare the two differences. Compare **Sent** (870 XLM) with **Credited** (820 XLM) in the workspace and the [homepage preview](https://antipaying.vercel.app/#case). |
 | 0:25–0:50 | Distributor | Choose **New campaign**. Inspect the downloadable CSV or manual entry controls. Keep the prefilled sample for this run and choose **Save and preview**. |
 | 0:50–1:05 | Owner | Check the five amounts and budget. Choose **Simulate approval**. The sample locks locally without a signature or network submission. |
 | 1:05–1:40 | Reviewer | Inspect **Payout reconciliation**. Choose **Generate private report**, then **Verify report**. Change a digit in the demo JSON and check again. The browser compares the exact JSON text with the sample generated from the locked schedule. Even whitespace changes can cause a mismatch. |
-| 1:40–2:00 | Independent reader | Open [Verify report](http://localhost:3000/verify) in another tab. Inspect the link and local file options. Only use an authorized real package for full replay. Return to **Reset sample**. |
+| 1:40–2:00 | Independent reader | Open [Verify report](https://antipaying.vercel.app/verify) in another tab. Inspect the link and local file options. Only use an authorized real package for full replay. Return to **Reset sample**. |
 
-**Explore freely** lets you select a role or section. Use **Manage team** after generating a report in the guided tour, or open the **Team** tab. Changes affect sample members only. Reloading clears edits. The separate [ten-recipient sample](http://localhost:3000/demo) is synthetic and has different totals.
+**Explore freely** lets you select a role or section. Use **Manage team** after generating a report in the guided tour, or open the **Team** tab. Changes affect sample members only. Reloading clears edits. The separate [ten-recipient sample](https://antipaying.vercel.app/demo) is synthetic and has different totals.
 
 ## Why the approval and payment are separate
 
@@ -96,7 +102,7 @@ Unlisted payments were 0 XLM. Credit is capped per recipient. G03’s 80 and G05
 
 ## Read the verification results
 
-For the guest tour, compare the sample JSON before and after a small change. For independent verification, use [the verifier](http://localhost:3000/verify) with an authorized full JSON export. Obtain the expected digest and deployment identity from a trusted source separate from the file. Keep private exports out of public submissions.
+For the guest tour, compare the sample JSON before and after a small change. For independent verification, use [the verifier](https://antipaying.vercel.app/verify) with an authorized full JSON export. Obtain the expected digest and deployment identity from a trusted source separate from the file. Keep private exports out of public submissions.
 
 | Check | Question it answers |
 | --- | --- |

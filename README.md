@@ -2,13 +2,19 @@
 
 # Antipaying
 
+[![Guest demo](https://img.shields.io/badge/Demo-Guest_access-086D68)](https://antipaying.vercel.app/demo/workspace) [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-122C40)](#why-stellar-and-soroban) [![MIT license](https://img.shields.io/badge/License-MIT-086D68)](LICENSE)
+
 **Every payout accounted for.**
+
+**[Live application](https://antipaying.vercel.app) · [Guest workspace](https://antipaying.vercel.app/demo/workspace) · [Verify a report](https://antipaying.vercel.app/verify)**
+
+The public guest demo pairs a historical Testnet case with a simulated campaign you can edit. Hosted sign-in, organization workspaces and live campaign operations await activation. The authenticated workflows below describe a configured installation.
 
 Antipaying checks whether each recipient received the XLM they were promised. An owner commits an approved schedule on Stellar Testnet. A reviewer can then discover payments from the ledger, reconcile them against that schedule and issue a report that another person can check independently.
 
 **Stellar Testnet only.** Antipaying never holds campaign funds or sends payouts. The distributor pays outside the application.
 
-[Judges’ two-minute guide](JUDGES.md) · [Run locally](#run-locally) · [Architecture](#architecture) · [Financial rules](#financial-rules) · [Verify a report](#verify-a-report) · [Operations](#operations) · [Security](SECURITY.md) · [MIT](LICENSE)
+[Judges’ two-minute guide](JUDGES.md) · [Run locally](#run-locally) · [Architecture](#architecture) · [Financial rules](#financial-rules) · [Verify a report](#verify-a-report) · [Operations](#operations) · [Contributors](#contributors-and-acknowledgements) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 ![Homepage with the archived Innovation Grants reconciliation and three expandable recipient rows](docs/assets/homepage.png)
 
@@ -22,14 +28,14 @@ A spreadsheet captures intent. A transaction hash shows a transfer. Neither alon
 
 ## Try the guest workspace
 
-Start the [local server](#run-locally), then open [Explore live demo](http://localhost:3000/demo/workspace). These are local links. No hosted URL is assumed. No registration, MFA, extension or funded account is needed for the walkthrough.
+Open the [guest workspace](https://antipaying.vercel.app/demo/workspace) or start the [local server](#run-locally) and visit the [local workspace](http://localhost:3000/demo/workspace). No registration, MFA, extension or funded account is needed for the walkthrough.
 
 1. Inspect the dated Testnet archive. Expand a recipient and compare the transfer with the original award.
 2. Select **New campaign**. Keep the sample or try the downloadable CSV and manual recipient controls. Choose **Save and preview**.
 3. Review the allocation as Owner and select **Simulate approval**. The workspace switches to Reviewer automatically. Filter exceptions and generate a demo report. Edit a value and check it again.
 4. Use **Explore freely** for individual screens and the **Team** tab for temporary members. In the guided tour, **Manage team** appears after report generation. Choose **Reset sample** to start over. Reloading clears local edits.
 
-The archive uses aliases. The editable exercise replays amounts against sample wallets in this tab. Its JSON comparison cannot prove an on-chain approval. The separate [sample audit](http://localhost:3000/demo) uses ten synthetic awards and supports CSV comparison. Use [public verification](http://localhost:3000/verify) for an authorized report.
+The archive uses aliases. The editable exercise replays amounts against sample wallets in this tab. Its JSON comparison cannot prove an on-chain approval. The separate [sample audit](https://antipaying.vercel.app/demo) uses ten synthetic awards and supports CSV comparison. Use [public verification](https://antipaying.vercel.app/verify) for an authorized report.
 
 ![Guest workspace with perspective selector, tour and independent exploration](docs/assets/guest-workspace.png)
 
@@ -138,7 +144,7 @@ Budget always equals credited plus outstanding for a complete observation window
 
 ![Independent verification page offering a shared link or local JSON and PDF selection](docs/assets/verification.png)
 
-Open [Verify report](http://localhost:3000/verify) without a wallet or login to inspect an authorized link or a local JSON package. Supply an independently obtained report digest when possible. The local file stays in the browser. Public evidence queries go to Stellar. Evaluate integrity, commitment validity, evidence coverage and financial recalculation separately.
+Open [Verify report](https://antipaying.vercel.app/verify) without a wallet or login to inspect a local JSON package. Shared-link lookup requires a configured report service. Supply an independently obtained report digest when possible. The local file stays in the browser. Public evidence queries go to Stellar. Evaluate integrity, commitment validity, evidence coverage and financial recalculation separately.
 
 ```mermaid
 sequenceDiagram
@@ -187,7 +193,7 @@ npm ci
 npm run dev
 ```
 
-Visit [localhost:3000](http://localhost:3000). The homepage, guest walkthrough, sample audit and verification form can render without database or provider credentials. Shared-link lookup needs the configured service. Live replay needs network access. Stop Next.js with Ctrl+C. Use `localhost` consistently for cookies and origin validation.
+Visit [localhost:3000](http://localhost:3000), the [local sample audit](http://localhost:3000/demo) or the [local verifier](http://localhost:3000/verify). The homepage, guest walkthrough, sample audit and verification form can render without database or provider credentials. Shared-link lookup needs the configured service. Live replay needs network access. Stop Next.js with Ctrl+C. Use `localhost` consistently for cookies and origin validation.
 
 ### Authenticated development
 
@@ -286,9 +292,19 @@ Run from the root after `npm ci`. The [offline workflow](.github/workflows) and 
 
 This is a Testnet implementation for direct native XLM payments. Mainnet, custody, automatic distribution and arbitrary asset settlement are outside scope. A reset can erase or invalidate ledger history. Preserve dated records and disclose missing evidence. Never silently substitute a new contract or promote an incomplete scan to final.
 
-Before a public pilot, rehearse managed database permissions and restoration, validate hosted origins and request limits, exercise isolated provider recovery and revocation, and establish monitoring for delayed scans and unavailable history. Before customer use, review security, retention, accessibility and incident response against the [readiness assessment](docs/production-readiness.md). These are outstanding gates, not a launch commitment.
+Before an authenticated hosted pilot, rehearse managed database permissions and restoration, validate hosted origins and request limits, exercise isolated provider recovery and revocation, and establish monitoring for delayed scans and unavailable history. Before customer use, review security, retention, accessibility and incident response against the [readiness assessment](docs/production-readiness.md). These are outstanding gates, not a launch commitment.
 
 For design intent and implementation history see the [PRD](Antipaying-PRD.md), [build guide](Antipaying-Build-Guide.md), [decisions](docs/decisions.md) and [progress log](docs/progress.md). Earlier phase notes describe the system at that point in time.
+
+## Contributors and Acknowledgements
+
+<a href="https://github.com/changwrd"><img src="https://avatars.githubusercontent.com/u/334161001?s=160" width="72" height="72" alt="Mujeeb Adewale’s GitHub avatar"></a>
+
+**Mujeeb Adewale** · [@changwrd](https://github.com/changwrd)
+
+Creator, Product Designer and Lead Developer
+
+Mujeeb created Antipaying, designed the product experience and led development. **OpenAI Codex** served as an AI development assistant for implementation, debugging, testing and documentation.
 
 ## Security reporting
 
