@@ -8,7 +8,9 @@
 
 **[Live application](https://antipaying.vercel.app) · [Guest workspace](https://antipaying.vercel.app/demo/workspace) · [Verify a report](https://antipaying.vercel.app/verify)**
 
-The public guest demo pairs a historical Testnet case with a simulated campaign you can edit. Hosted sign-in, organization workspaces and live campaign operations await activation. The authenticated workflows below describe a configured installation.
+[Sign in](https://antipaying.vercel.app/sign-in) to work with your organization on Stellar Testnet. Members can review approved schedules, inspect payment evidence and open authorized private reports. The public demo uses historical Testnet evidence and a separate editable simulation. It never opens a private workspace.
+
+**Scans run under supervision.** A Reviewer can queue a request. An operator must start a separate worker batch before new evidence appears. The guest walkthrough needs no worker, account or wallet. See [hosted status and limits](docs/hosted-activation.md).
 
 Antipaying checks whether each recipient received the XLM they were promised. An owner commits an approved schedule on Stellar Testnet. A reviewer can then discover payments from the ledger, reconcile them against that schedule and issue a report that another person can check independently.
 
@@ -285,14 +287,14 @@ Run from the root after `npm ci`. The [offline workflow](.github/workflows) and 
 
 - **Identity and authorization.** Server checks, organization-scoped SQL policies, separate runtime roles, session revocation, CSRF, origin checks and throttling protect authenticated actions. Recent MFA applies to sensitive owner operations. Wallet connection, proof of key control and trusted approval are separate states. **Sign to verify ownership** signs a short-lived message bound to the user, organization, address, domain and network. Disconnect ends the live connection. Remove verification separately to remove a saved proof. Never provide a seed phrase or private key.
 - **Trust and privacy.** Validate organization, owner key, contract and executable independently. A newly connected wallet cannot enroll itself as trusted. Public replay relies on accessible, accurate provider history. Private cross-organization conflicts cannot be inferred from public transactions. Never commit `.env.local`, `private/`, reports, backups, invitation codes or token-bearing links.
-- **Hosting.** Start with the [supervised Testnet runbook](docs/zero-cost-demo.md), [deployment assessment](docs/deployment-plan.md) and [documentation checklist](docs/deployment-checklist.md). The candidate topology uses a Node-capable Next.js host, direct managed PostgreSQL, Supabase Auth, Brevo and a separate runner. Free-tier eligibility, cold starts and limits require validation. A static export cannot serve the authenticated API.
+- **Hosting.** Start with the [supervised Testnet runbook](docs/zero-cost-demo.md), [deployment assessment](docs/deployment-plan.md) and [documentation checklist](docs/deployment-checklist.md). The hosted Testnet application uses Vercel, Neon staging, Supabase Auth, Brevo and a separate supervised runner. Free-tier eligibility, cold starts and limits require validation. A static export cannot serve the authenticated API.
 - **Recovery.** On the configured Windows development host run `npm run backup`, then `npm run drill -- private/backups/ARCHIVE.apbak` with the returned filename. Protect the separate DPAPI-wrapped key and escrow. The drill uses a disposable database. Follow [recovery procedures](docs/recovery.md) for restoration, approval uncertainty, worker recovery and Testnet resets. Local logical archives do not provide managed point-in-time recovery.
 
 ### Limitations and next steps
 
 This is a Testnet implementation for direct native XLM payments. Mainnet, custody, automatic distribution and arbitrary asset settlement are outside scope. A reset can erase or invalidate ledger history. Preserve dated records and disclose missing evidence. Never silently substitute a new contract or promote an incomplete scan to final.
 
-Before an authenticated hosted pilot, rehearse managed database permissions and restoration, validate hosted origins and request limits, exercise isolated provider recovery and revocation, and establish monitoring for delayed scans and unavailable history. Before customer use, review security, retention, accessibility and incident response against the [readiness assessment](docs/production-readiness.md). These are outstanding gates, not a launch commitment.
+The hosted Testnet workspace has passed owner acceptance. Remaining operational work includes isolated provider recovery and revocation tests, capacity checks and continuous monitoring of delayed scans and missing history. Before customer use, review security, retention, accessibility and incident response against the [readiness assessment](docs/production-readiness.md). These are outstanding gates, not a launch commitment.
 
 For design intent and implementation history see the [PRD](Antipaying-PRD.md), [build guide](Antipaying-Build-Guide.md), [decisions](docs/decisions.md) and [progress log](docs/progress.md). Earlier phase notes describe the system at that point in time.
 

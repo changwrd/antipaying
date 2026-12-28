@@ -4,7 +4,7 @@
 
 **[Live application](https://antipaying.vercel.app) · [Guest workspace](https://antipaying.vercel.app/demo/workspace) · [Verify a report](https://antipaying.vercel.app/verify)**
 
-Start in the public guest workspace. The historical Testnet case opens immediately. You can simulate all three roles without signing in. Hosted authentication and organization workspaces await activation. See the [architecture](README.md#architecture) for the full workflow.
+Start in the public guest workspace. The historical Testnet case opens immediately. You can simulate all three roles without signing in. The [authenticated application](https://antipaying.vercel.app/sign-in) is live for authorized Testnet users. Judges can complete this walkthrough without requesting access. New scans in private workspaces wait for an operator to run a supervised batch. The guest case requires no live scan. See the [architecture](README.md#architecture) for the full workflow.
 
 ## In 30 seconds
 

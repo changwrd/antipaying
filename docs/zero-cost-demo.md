@@ -1,5 +1,7 @@
 ﻿# Supervised Testnet demonstration | 27 December 2026
 
+For the active deployment and operator acceptance results, see [hosted Testnet status](hosted-activation.md). The provisioning steps below apply to fresh installations only.
+
 This updates [the initial deployment assessment](deployment-plan.md) for a free demonstration. No service has been provisioned. Treat all commands below as future operator steps. Never publish development data, credentials, reports or wallet material. The demo is not a customer launch or an availability commitment.
 
 ## Decision and cost controls

@@ -1,6 +1,10 @@
 # Documentation checklist for a hosted demonstration
 
-Use after an authorized release. Until then, keep the local links in [README](../README.md) and [JUDGES](../JUDGES.md). This checklist grants no deployment or publication permission.
+The [hosted Testnet application](hosted-activation.md) is live. Use this checklist for future releases and for outstanding public documentation checks. Keep the local fallback instructions. A public application does not authorize changing repository visibility.
+
+## Privacy decision before making Git history public
+
+- [ ] Review the server-side organization identifier used alongside the pinned Testnet owner, contract and Wasm. This identifier is present in the original Git history. It cannot authorize access by itself. Obtain an explicit decision on disclosure before changing visibility. If disclosure is unacceptable, plan a separately reviewed distribution that excludes the identifier while retaining the independent authorization check. Editing the latest tree alone leaves earlier versions accessible.
 
 ## Record the release
 
