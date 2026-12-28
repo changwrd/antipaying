@@ -8,7 +8,7 @@ Antipaying checks whether each recipient received the XLM they were promised. An
 
 **Stellar Testnet only.** Antipaying never holds campaign funds or sends payouts. The distributor pays outside the application.
 
-[Judges’ two-minute guide](JUDGES.md) · [Run locally](#run-locally) · [Architecture](#architecture) · [Financial rules](#financial-rules) · [Verify a report](#verify-a-report) · [Operations](#operations)
+[Judges’ two-minute guide](JUDGES.md) · [Run locally](#run-locally) · [Architecture](#architecture) · [Financial rules](#financial-rules) · [Verify a report](#verify-a-report) · [Operations](#operations) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 ![Homepage with the archived Innovation Grants reconciliation and three expandable recipient rows](docs/assets/homepage.png)
 
@@ -26,8 +26,8 @@ Start the [local server](#run-locally), then open [Explore live demo](http://loc
 
 1. Inspect the dated Testnet archive. Expand a recipient and compare the transfer with the original award.
 2. Select **New campaign**. Keep the sample or try the downloadable CSV and manual recipient controls. Choose **Save and preview**.
-3. Review the allocation as Owner and select **Simulate approval**. Switch to Reviewer, filter exceptions and generate a demo report. Edit a value and check it again.
-4. Use **Explore freely** for individual screens, **Manage team** for temporary roles and **Reset sample** to start over. Reloading clears local edits.
+3. Review the allocation as Owner and select **Simulate approval**. The workspace switches to Reviewer automatically. Filter exceptions and generate a demo report. Edit a value and check it again.
+4. Use **Explore freely** for individual screens and the **Team** tab for temporary members. In the guided tour, **Manage team** appears after report generation. Choose **Reset sample** to start over. Reloading clears local edits.
 
 The archive uses aliases. The editable exercise replays amounts against sample wallets in this tab. Its JSON comparison cannot prove an on-chain approval. The separate [sample audit](http://localhost:3000/demo) uses ten synthetic awards and supports CSV comparison. Use [public verification](http://localhost:3000/verify) for an authorized report.
 
@@ -289,3 +289,11 @@ This is a Testnet implementation for direct native XLM payments. Mainnet, custod
 Before a public pilot, rehearse managed database permissions and restoration, validate hosted origins and request limits, exercise isolated provider recovery and revocation, and establish monitoring for delayed scans and unavailable history. Before customer use, review security, retention, accessibility and incident response against the [readiness assessment](docs/production-readiness.md). These are outstanding gates, not a launch commitment.
 
 For design intent and implementation history see the [PRD](Antipaying-PRD.md), [build guide](Antipaying-Build-Guide.md), [decisions](docs/decisions.md) and [progress log](docs/progress.md). Earlier phase notes describe the system at that point in time.
+
+## Security reporting
+
+Use the [private disclosure procedure](SECURITY.md) for suspected vulnerabilities. Keep recipient schedules, report files, wallet credentials and access links out of public issues.
+
+## License
+
+Antipaying is distributed under the [MIT License](LICENSE). Third-party dependencies retain their respective licenses.

@@ -1,6 +1,7 @@
 {
 	"name": "@antipaying/web",
 	"private": true,
+	"license": "MIT",
 	"type": "module",
 	"dependencies": {
 		"@stellar/varial-sdk": "7.0.0",

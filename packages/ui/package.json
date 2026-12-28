@@ -1,5 +1,6 @@
 {
 	"name": "@antipaying/ui",
 	"private": true,
+	"license": "MIT",
 	"type": "module"
 }

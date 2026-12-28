@@ -1,5 +1,6 @@
 {
 	"name": "@antipaying/i18n",
 	"private": true,
+	"license": "MIT",
 	"type": "module"
 }

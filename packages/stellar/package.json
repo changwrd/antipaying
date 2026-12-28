@@ -1,6 +1,7 @@
 {
 	"name": "@antipaying/stellar",
 	"private": true,
+	"license": "MIT",
 	"type": "module",
 	"dependencies": {
 		"@stellar/stellar-sdk": "17.5.0",

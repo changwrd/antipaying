@@ -370,3 +370,9 @@ Added the README, judge walkthrough, seven sanitized public-demo and disposable-
 The guest Sent tile now uses `sentX` instead of the authentication notice `sent`. The guest browser test asserts the localized caption next to 870 XLM in all nine languages. The homepage, sample, dashboard, comparison, report and PDF review found no equivalent collision. Calculations and evidence are unchanged.
 
 `node pilot/test.cjs`, `npm.cmd run check` (68 tests and two vectors), `npm.cmd run build` and `$env:TEST_CHROME='1'; npm.cmd run test:e2e` (6 tests) passed. Local Chrome checks covered 14 internal destinations and anchors, Exit demo, and 19 homepage controls per locale. External explorer availability was outside this check.
+
+## Phase 4D.7 — Local release documentation validation
+
+Retained the contributor MIT notice and expanded guides. Aligned license metadata in all ten private manifests and the lockfile without dependency changes. Clarified conditional GitHub reporting, automatic guest perspective changes, team navigation and exact-text comparison.
+
+`node pilot/test.cjs`, `npm.cmd run check` (68 tests and two vectors) and `npm.cmd run build` passed. Local validation checked 116 guide references, 20 script names, seven PNGs and three Mermaid renders. The Chrome guest walkthrough passed after replacing a network-idle timeout with a control readiness check. Read-only replay matched the four archived payments and 82% credit. Screening covered tracked and pending files. External Testnet retention and legal ownership were not independently established. Managed roles, TLS, migration rehearsal and recovery remain staging gates.
