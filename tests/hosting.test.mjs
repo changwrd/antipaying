@@ -45,3 +45,47 @@ test("batch stops on idle, respects claim limits, never reports completion and p
 		}, no),
 	);
 });
+
+import { assertStagingEndpoint } from "../scripts/staging-endpoint.mjs";
+const pin = "ep-synthetic-stage";
+const endpoint = (
+	suffix = "",
+	host = `${pin}.c-2.eu-central-1.aws.neon.tech`,
+	db = "test",
+) => new URL(`postgresql://${host}${suffix}/${db}?sslmode=verify-full`);
+test("staging accepts omitted and explicit 5432 in either direction", () => {
+	for (const a of ["", ":5432"])
+		for (const b of ["", ":5432"])
+			assertStagingEndpoint(endpoint(a), endpoint(b), pin);
+});
+test("staging rejects alternate ports even when both inputs match", () => {
+	for (const other of [endpoint(), endpoint(":5433")])
+		assert.throws(
+			() => assertStagingEndpoint(other, endpoint(":5433"), pin),
+			/port/,
+		);
+});
+test("staging database names are case sensitive", () =>
+	assert.throws(
+		() =>
+			assertStagingEndpoint(endpoint(), endpoint("", undefined, "Test"), pin),
+		/database/,
+	));
+test("staging rejects pooled and unpinned hosts on either side", () => {
+	for (const host of [
+		`${pin}-pooler.c-2.eu-central-1.aws.neon.tech`,
+		"ep-other.c-2.eu-central-1.aws.neon.tech",
+		`${pin}.eu-central-1.aws.neon.tech.example.org`,
+	]) {
+		const foreign = endpoint("", host);
+		assert.throws(() => assertStagingEndpoint(endpoint(), foreign, pin));
+		assert.throws(() => assertStagingEndpoint(foreign, foreign, pin));
+	}
+});
+test("staging rejects TLS downgrade and injected options", () => {
+	for (const search of ["?sslmode=require", "?sslmode=verify-full&options=x"]) {
+		const bad = endpoint();
+		bad.search = search;
+		assert.throws(() => assertStagingEndpoint(endpoint(), bad, pin), /TLS/);
+	}
+});

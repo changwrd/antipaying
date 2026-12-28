@@ -49,3 +49,11 @@ Run `npm.cmd run check` before starting the compiled worker with `npm.cmd run wo
 - A previous snapshot may remain visible during recovery. Check its ledger cutoff and scan time. An unavailable provider, expired lease or failed calculation never establishes nonpayment.
 
 Live password recovery, external provider revocation and alert routing still require a separate staging identity project. Do not test them against customer accounts.
+
+## Neon staging recovery and scanner provisioning
+
+See the [committed baseline](migrations.md). The unchanged local authenticated backup and isolated restore drill cover the development source only. They do not establish managed staging restore coverage. Never load development records into staging.
+
+For a transient connection failure before SQL, use up to three 30-second connection attempts with 2 and 4 seconds of backoff. Log only connection stage, elapsed time and sanitized categories or SQLSTATE. Fail closed on identity, certificate, authentication or privilege errors. Never retry COMMIT. If acknowledgement is lost, reconnect independently with the pinned direct endpoint, verified TLS and SCRAM-PLUS. Inspect history, checksums, schema and grants read-only. Stop on uncertainty or drift. Preserve committed objects and require review before any corrective migration.
+
+Leave all runtime roles NOLOGIN. When separately authorized, confirm the staging branch and select the existing `ap_scan` role in Neon Console. Use provider-managed password rotation and store the new credential only in an owner-only, Git-ignored worker configuration. Never give it to the web runtime. Verify NOLOGIN, no administrative memberships or bypass privileges, the six intended functions and no direct table access. Stop if the provider cannot preserve these restrictions. Enable access only under explicit authorization and verify the worker session independently before use.

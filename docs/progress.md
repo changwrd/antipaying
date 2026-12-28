@@ -376,3 +376,40 @@ The guest Sent tile now uses `sentX` instead of the authentication notice `sent`
 Retained the contributor MIT notice and expanded guides. Aligned license metadata in all ten private manifests and the lockfile without dependency changes. Clarified conditional GitHub reporting, automatic guest perspective changes, team navigation and exact-text comparison.
 
 `node pilot/test.cjs`, `npm.cmd run check` (68 tests and two vectors) and `npm.cmd run build` passed. Local validation checked 116 guide references, 20 script names, seven PNGs and three Mermaid renders. The Chrome guest walkthrough passed after replacing a network-idle timeout with a control readiness check. Read-only replay matched the four archived payments and 82% credit. Screening covered tracked and pending files. External Testnet retention and legal ownership were not independently established. Managed roles, TLS, migration rehearsal and recovery remain staging gates.
+
+## Phase 4E.5 — Staging preparation stopped, 28 December 2026
+
+`npm.cmd run backup` produced a fresh authenticated archive. `npm.cmd run drill -- private/backups/<archive>.apbak` passed on an isolated local PostgreSQL cluster, including exact restoration and RLS checks. `node pilot/test.cjs` and `npm.cmd run check` passed (68 tests, two vectors, types, lint and formatting).
+
+Direct staging TLS 1.3, certificate, hostname and SCRAM-PLUS checks passed. The two restricted SQL logins passed pre-commit permission checks but their transaction failed at COMMIT with XX000. The client supplied SCRAM verifiers. [Neon role guidance](https://neon.com/docs/manage/roles) documents this failure for pre-hashed passwords. Fresh read-only inspection found neither login, no scanner role, no application schema and no migration table. Unused candidate credentials must not be reused. Never place final passwords in SQL text or query history.
+
+Static review of 001–013 found no explicit transaction boundaries, concurrent indexes or external calls. Check rollback of schema grants and owner default ACLs (001), dynamic function paths (002), role creation (008) and the unique sender index (012). No staging migration ran. Before proceeding, authorize provider-supported secure role provisioning with fresh credentials and separately verified minimal privileges. Rehearse in one rollback-only staging transaction, inspect all catalog controls and checksums, then independently check cleanup. Persistent migration remains blocked.
+
+## Phase 4E.5E — Restricted login diagnostic
+
+The previous rehearsal helper compared URL.host strings before connecting. The admin URL omitted the default PostgreSQL port while both restricted URLs included it. A generic assertion erased the failing check. Offline comparisons confirmed identical pinned DNS, effective port 5432, database and TLS settings. Exactly one temporary ap_app login succeeded with TLS 1.3, verified hostname, SCRAM-SHA-256-PLUS, expected identity and row security on. NOLOGIN was restored immediately. Independent read-only inspection confirmed both roles restricted and disabled. ap_identity authentication remains untested. No credential files changed or migrations ran. Pending review of effective-port comparison in the rehearsal guard.
+
+## Phase 4E.5F — Neon staging rollback rehearsal passed, 28 December 2026
+
+The protected helper previously rejected an explicit default port when the administrative URL omitted it. Both its preflight and connection path now call `scripts/staging-endpoint.mjs` with the independent staging pin. The guard compares normalized DNS, requires effective port 5432, matches the case-sensitive database and rejects pooling or TLS parameter overrides. Diagnostics report the stage, category and SQLSTATE when applicable. The helper stays in ignored operator storage. Its migration session has only a rollback path, separate from temporary LOGIN changes. Both runtime roles return to NOLOGIN after success or failure.
+
+- `node pilot/test.cjs` passed. `npm.cmd run check` passed type checks, lint, formatting, 73/73 tests (including five endpoint tests) and both independent hash vectors. `npm.cmd run test:db` with `TEST_OPENSSL` passed 20/20 tests on disposable local PostgreSQL. No skips.
+- The direct PostgreSQL 18 staging endpoint passed preflight. Separate ap_app and ap_identity sessions authenticated with TLS 1.3, certificate and hostname checks, SCRAM-SHA-256-PLUS, expected session identities, row security and restricted permissions. No credentials changed.
+- All 13 migration files matched HEAD. All ran in one transaction. All 13 SHA-256 history values matched. Migration 008 created ap_scan as NOLOGIN. Catalog inspection found 25 tables, 22 RLS-enabled tables, 26 policies, 11 enabled application triggers, 240 validated constraints, 60 valid indexes and 45 security-definer functions passing owner, search path and PUBLIC execution checks. Representative role grants and financial write restrictions passed.
+- After ROLLBACK and restoring NOLOGIN, an independent read-only session verified no ap schema, public.ap_migrations or ap_scan, unchanged default ACLs and both restricted roles disabled. No application data was copied.
+
+This verifies DDL and catalog structure. Separate-session tenant isolation, financial trigger behavior, scanner permissions and provider commit behavior on Neon still need authorized persistent staging and synthetic data. Persistent migration remains unauthorized.
+
+## Phase 4E.6 — Stopped during staging preflight
+
+The previous authenticated backup matched its recorded SHA-256, decrypted successfully and matched all 25 local table payloads, migration manifest and recovery configuration in a repeatable-read snapshot. No new archive was needed. `npm.cmd run drill -- private/backups/<archive>.apbak` passed in isolation. `node pilot/test.cjs`, `npm.cmd run check` (73/73 and both vectors) and `npm.cmd run test:db` with TEST_OPENSSL (20/20) passed.
+
+All 13 inputs matched 71b6a48. The staging-only preflight stopped before a verified connection was reported. The sanitized result did not distinguish a client guard from a connection failure. No catalog query, migration, commit, LOGIN change or retry was issued by the staging helper. Current remote state remains unconfirmed. Diagnose with a separately authorized read-only preflight before proceeding. The Phase 4E.5F counts remain rehearsal evidence only.
+
+## Phase 4E.6 completed on 28 December 2026
+
+This supersedes the preflight stop above. The authenticated archive still matched all 25 local tables, manifest and trust configuration. The successful isolated drill remained applicable. The private operator helper now distinguishes DNS, TCP, TLS and SCRAM stages and allows bounded transient connection retries before SQL only. The earlier diagnostic discarded the error category. DNS took 3.8 seconds on the next successful preflight. Neither a cold start nor a specific earlier timeout cause was established.
+
+`node private/neon-rotated/persist46.mjs preflight` passed. `node private/neon-rotated/persist46.mjs apply` verified clean staging, committed migrations 001 through 013 exactly once and independently verified the [committed baseline](migrations.md). All connections succeeded on the first attempt. All runtime roles remain NOLOGIN. No data was copied. No credentials changed. Neon behavioral tests remain subject to separate authorization.
+
+`node pilot/test.cjs` passed. `npm.cmd run check` passed type checks, lint, formatting, 73/73 tests and two independent vectors. `npm.cmd run test:db` with TEST_OPENSSL passed 20/20 disposable database tests. No skips.
