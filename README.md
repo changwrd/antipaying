@@ -4,7 +4,7 @@
 
 [![Guest demo](https://img.shields.io/badge/Demo-Guest_access-086D68)](https://antipaying.vercel.app/demo/workspace) [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-122C40)](#why-stellar-and-soroban) [![MIT license](https://img.shields.io/badge/License-MIT-086D68)](LICENSE)
 
-**Every payout accounted for.**
+**Proof Behind Every Promise**
 
 **[Live application](https://antipaying.vercel.app) · [Guest workspace](https://antipaying.vercel.app/demo/workspace) · [Verify a report](https://antipaying.vercel.app/verify)**
 
