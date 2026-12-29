@@ -1,6 +1,6 @@
 # Antipaying · Stellar Hacks Full Orbit
 
-**Every payout accounted for.**
+**Proof Behind Every Promise**
 
 **[Live application](https://antipaying.vercel.app) · [Guest workspace](https://antipaying.vercel.app/demo/workspace) · [Verify a report](https://antipaying.vercel.app/verify)**
 

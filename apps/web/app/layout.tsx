@@ -10,7 +10,15 @@ import {
 	locales,
 	type Locale,
 } from "../../../packages/i18n/src/locales";
-export const metadata = { title: "Antipaying · Every payout accounted for." };
+import { translate } from "../lib/messages";
+
+export async function generateMetadata() {
+	const t = translate((await cookies()).get("language")?.value ?? "en");
+	return {
+		title: `Antipaying · ${t("subject")} ${t("promise")}`,
+		description: t("hLead"),
+	};
+}
 export default async function Layout({
 	children,
 }: {

@@ -288,9 +288,9 @@ const rows = {
 	outstanding:
 		"Outstanding|未支付|Pendiente|المتبقي|Restant|יתרה|Offen|미지급|未払い",
 	subject:
-		"Every payout|每笔付款|Cada pago|كل دفعة|Chaque paiement|כל תשלום|Jede Auszahlung|모든 지급을|すべての支払いを",
+		"Proof Behind|每一份承诺|Cada promesa|وراء كل وعد|À chaque promesse,|מאחורי כל הבטחה|Für jedes Versprechen|모든 약속에는|すべての約束に、",
 	promise:
-		"accounted for.|都有据可查。|verificado.|محسوبة.|justifié.|מתועד.|nachvollziehbar.|확인하세요.|確認。",
+		"Every Promise|都有凭证|tiene su prueba|دليل|sa preuve|יש הוכחה|ein Beleg|증거가 있습니다|確かな証を",
 };
 export function translate(lang: string) {
 	const i = Math.max(0, (locales as readonly string[]).indexOf(lang));
